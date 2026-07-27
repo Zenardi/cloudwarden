@@ -13,6 +13,7 @@ import {
 import { prettyType } from "../lib/format";
 import { BarList, type BarItem } from "../components/BarList";
 import { CostPie, type PieSlice } from "../components/CostPie";
+import { Skeleton } from "../components/ui";
 
 interface Slice {
   resource_type?: string | null;
@@ -301,14 +302,14 @@ export default function Costs() {
           <h2 className="panel-title" id="ct-h">
             By resource type
           </h2>
-          {loading ? <div className="skeleton-row" /> : <BarList items={typeItems} max={12} />}
+          {loading ? <Skeleton variant="row" /> : <BarList items={typeItems} max={12} />}
         </section>
 
         <section className="panel" aria-labelledby="cres-h">
           <h2 className="panel-title" id="cres-h">
             Top resources
           </h2>
-          {loading ? <div className="skeleton-row" /> : <BarList items={resItems} max={12} />}
+          {loading ? <Skeleton variant="row" /> : <BarList items={resItems} max={12} />}
         </section>
 
         <section className="panel" aria-labelledby="cshare-h">
@@ -316,7 +317,7 @@ export default function Costs() {
             Cost share by type
           </h2>
           {loading ? (
-            <div className="skeleton-row" />
+            <Skeleton variant="row" />
           ) : (
             <CostPie items={pieItems} currency={pieCurrency} />
           )}
@@ -326,7 +327,7 @@ export default function Costs() {
           <h2 className="panel-title" id="cr-h">
             By region
           </h2>
-          {loading ? <div className="skeleton-row" /> : <BarList items={regionItems} max={12} />}
+          {loading ? <Skeleton variant="row" /> : <BarList items={regionItems} max={12} />}
         </section>
       </div>
     </>

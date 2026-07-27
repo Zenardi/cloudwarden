@@ -357,6 +357,11 @@ tr.clickable:hover td { background: var(--panel2); }
 .btn-refresh .spin-ico { width: 15px; height: 15px; flex: 0 0 auto; }
 .btn-refresh[data-busy="true"] { opacity: .7; cursor: default; }
 .btn-refresh[data-busy="true"] .spin-ico { animation: cw-spin var(--dur-spin) var(--ease-linear) infinite; }
+/* <Button loading> (M15.5): the shared refresh glyph spins while an action is in
+   flight. Generalises the .btn-refresh[data-busy] rule above to any button, reusing
+   the cw-spin keyframe + motion tokens. Additive — no plain button carries
+   [data-busy], so existing buttons are untouched. */
+button[data-busy="true"] .spin-ico { animation: cw-spin var(--dur-spin) var(--ease-linear) infinite; }
 @keyframes cw-spin { to { transform: rotate(360deg); } }
 
 /* ===== Overview: dense work area — full-width actions band, then an even
@@ -623,6 +628,7 @@ a.action-row:hover .action-name { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   .bar-fill { transition: none; }
   .btn-refresh[data-busy="true"] .spin-ico { animation: none; }
+  button[data-busy="true"] .spin-ico { animation: none; }
   .range-opt { transition: none; }
   .mcc-bar { transition: none; }
 }
