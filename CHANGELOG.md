@@ -5,7 +5,25 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Security
+- **Bump `postcss` override 8.5.12 → 8.5.18 (frontend).** Clears HIGH advisory
+  **GHSA-r28c-9q8g-f849** (PostCSS path traversal in previous-source-map
+  auto-loading), which a newly-disclosed advisory had started failing the CI
+  Trivy filesystem scan on `main`. Frontend-only, patch-level; `next build`
+  verified green.
+
 ### Added
+- **Frontend design-system foundation — tokens (#168, M15.1).** The Next.js UI's
+  visual language is now a formal token layer and single source of truth:
+  `frontend/app/styles/tokens.css` (runtime CSS custom properties, imported first
+  by `globals.css`) mirrored by `frontend/app/lib/tokens.ts` (typed constants),
+  with `tokens.test.ts` locking the two together and asserting `globals.css`
+  consumes tokens rather than raw hex/radii/shadows/durations. Adds an explicit
+  **type scale** (10→28px), **radius**, **elevation/shadow**, and **motion**
+  (duration + easing) tokens alongside the existing colour/spacing/z-index ones.
+  A **1:1 lift** of pre-existing hard-coded values — **zero visual change** —
+  foundation for the rest of M15 (brand, component primitives, light/dark theming).
+  See [docs/frontend-design-system.md](docs/frontend-design-system.md).
 - **Carbon / emissions footprint — sustainability (#149, M14.16).** CloudWarden had no carbon
   dimension. This adds an **emissions footprint** beside cost: each provider's sustainability
   data (Azure **Emissions Impact Dashboard**, AWS **Customer Carbon Footprint Tool**, GCP

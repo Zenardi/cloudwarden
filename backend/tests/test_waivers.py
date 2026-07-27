@@ -527,7 +527,14 @@ class _Recorder:
 def _seed_active_waiver(s, pid, *, justification, expires_at):
     from cloudwarden.authz import waivers
 
-    w = waivers.request_waiver(s, policy_id=pid, justification=justification, expires_at=expires_at)
+    # Thread the frozen test clock (NOW) so expiry is validated against the same
+    # clock the callers/assertions use — every other request_waiver call in this
+    # file passes now=NOW. Omitting it validated against the wall clock, so once
+    # real time passed NOW+2days the NOW-relative expiries became "in the past"
+    # and request_waiver rejected them (a time-bomb, unrelated to any code change).
+    w = waivers.request_waiver(
+        s, policy_id=pid, justification=justification, expires_at=expires_at, now=NOW
+    )
     waivers.approve_waiver(s, w["id"], approver="lead")
     return w
 

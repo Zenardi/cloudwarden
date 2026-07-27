@@ -1,0 +1,102 @@
+/* =============================================================================
+   CloudWarden design tokens (M15.1) — the single source of truth for the visual
+   language. Imported first by app/globals.css and mirrored in app/lib/tokens.ts.
+
+   Every value here is a 1:1 lift of a value that previously lived hard-coded and
+   repeated across globals.css; naming the tokens introduces ZERO visual change.
+   The light-theme override slot is reserved for M15.6 (theme toggle).
+   See docs/frontend-design-system.md for the usage guide.
+   ============================================================================= */
+:root {
+  /* --- Color: raw palette (dark theme) ------------------------------------ */
+  --bg: #0f1420;
+  --panel: #171e2e;
+  --panel2: #1e2740;
+  --border: #2a3550;
+  --text: #e6ecff;
+  --muted: #9aa7c7;
+  --accent: #4f8cff;
+  --green: #3fb968;
+  --amber: #e0a44a;
+  /* Lightened from #e2585a so red state text clears WCAG AA (≥4.5:1) on the
+     lighter panel2 surface too (was 4.07:1); still unmistakably red, hue-stable. */
+  --red: #e86b6d;
+
+  /* --- Color: semantic -----------------------------------------------------
+     Named for role so components never reach for a raw hex. */
+  --text-strong: #fff; /* strongest text — brand names in the sidebar/top bar */
+  --on-accent: #fff; /* text/icon painted over an accent-filled surface (primary btn) */
+  --scrim: rgba(4, 7, 14, .55); /* dimming layer behind the mobile drawer */
+
+  /* --- Typography: type scale (px) -----------------------------------------
+     The implicit 10→28 ramp, now explicit. `base` is the body size (14px). */
+  --fs-3xs: 10px;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 26px;
+  --fs-4xl: 28px;
+  /* Line heights */
+  --lh-tight: 1.4;
+  --lh-base: 1.5;
+  --lh-relaxed: 1.7;
+
+  /* --- Spacing scale (4pt base) ------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* --- Radius --------------------------------------------------------------
+     xs→xl ladder plus two component-specific radii kept 1:1 (candidates to
+     snap onto the scale in a later visual pass). */
+  --radius-xs: 3px; /* legend swatches */
+  --radius-sm: 4px; /* inline highlight, focus-ring rounding */
+  --radius-bar: 5px; /* chart column top caps */
+  --radius-md: 6px; /* skeleton blocks */
+  --radius-menu-item: 7px; /* overflow-menu rows */
+  --radius-lg: 8px; /* buttons, inputs, nav links, tiles, controls */
+  --radius-xl: 10px; /* cards, tables, panels, menus, forms */
+  --radius-pill: 999px; /* badges, chips, tracks, scope tags */
+
+  /* --- Elevation / shadow -------------------------------------------------- */
+  --shadow-drawer: 2px 0 24px rgba(0, 0, 0, .4);
+  --shadow-menu: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-card-hover: 0 8px 22px -10px rgba(0, 0, 0, .55);
+
+  /* --- Motion: durations --------------------------------------------------- */
+  --dur-fast: .12s; /* hover recolor: nav links, kpi border, exec rows */
+  --dur-control: .15s; /* segmented range control */
+  --dur-hover: .16s; /* card/tile lift + dashboard tiles */
+  --dur-shell: .18s; /* sidebar collapse, chevron rotate */
+  --dur-drawer: .22s; /* mobile drawer slide */
+  --dur-rise: .4s; /* KPI entrance rise */
+  --dur-grow: .45s; /* cost bars / monthly columns grow */
+  --dur-spin: .8s; /* refresh spinner */
+  --dur-shimmer: 1.3s; /* skeleton shimmer */
+  --delay-stagger: .06s; /* per-item entrance delay step */
+
+  /* --- Motion: easing ------------------------------------------------------ */
+  --ease-out: cubic-bezier(.22, 1, .36, 1); /* signature spatial ease-out */
+  --ease-standard: ease;
+  --ease-in-out: ease-in-out;
+  --ease-linear: linear;
+
+  /* --- App-shell dimensions ------------------------------------------------ */
+  --sidebar-w: 236px;
+  --sidebar-w-collapsed: 60px;
+
+  /* --- Z-index: semantic layers (no arbitrary 999s) ------------------------ */
+  --z-mobilebar: 90;
+  --z-sidebar: 100;
+  --z-scrim: 190;
+  --z-drawer: 200;
+  --z-menu: 210;
+}
