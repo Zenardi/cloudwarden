@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import Icon from "./Icon";
+
 export type MenuItem = {
   label: string;
   onClick: () => void;
@@ -96,11 +98,7 @@ export function RowActionsMenu({
         aria-label={label}
         onClick={onToggle}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <circle cx="12" cy="5" r="1.7" />
-          <circle cx="12" cy="12" r="1.7" />
-          <circle cx="12" cy="19" r="1.7" />
-        </svg>
+        <Icon name="kebab" filled />
       </button>
       {open && pos && (
         <div

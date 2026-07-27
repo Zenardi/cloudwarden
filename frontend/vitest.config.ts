@@ -24,6 +24,7 @@ export default defineConfig({
         "app/lib/siteMetadata.ts",
         "app/manifest.ts",
         "app/components/Brand.tsx",
+        "app/components/Icon.tsx",
         "app/components/Sparkline.tsx",
         "app/components/CostTrend.tsx",
         "app/components/RangeControl.tsx",

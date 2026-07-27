@@ -18,6 +18,7 @@ import { deriveSavings } from "./lib/savings";
 import { prettyType, resourceTypeFromId } from "./lib/format";
 import { DEFAULT_DAYS, DEFAULT_PROVIDER, parseScope, scopeToQuery } from "./lib/scope";
 import { CostTrend } from "./components/CostTrend";
+import Icon from "./components/Icon";
 import { MonthlyCostChart } from "./components/MonthlyCostChart";
 import { RangeControl, type RangeDays } from "./components/RangeControl";
 import { RefreshStatus } from "./components/RefreshStatus";
@@ -197,23 +198,7 @@ function ExecutiveSummary({ summary }: { summary: AISummary }) {
 
 /** Circular-arrows glyph for the Refresh control; spins while a fetch is in flight. */
 function RefreshIcon() {
-  return (
-    <svg
-      className="spin-ico"
-      viewBox="0 0 24 24"
-      width="15"
-      height="15"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-      <path d="M21 4v5h-5" />
-    </svg>
-  );
+  return <Icon name="refresh" className="spin-ico" size={15} strokeWidth={1.9} />;
 }
 
 /**

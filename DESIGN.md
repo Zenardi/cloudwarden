@@ -147,3 +147,20 @@ they stay unit-testable. `metadataBase` reads `NEXT_PUBLIC_SITE_URL` and falls
 back to localhost so relative OG/icon URLs always resolve. Regenerate the raster
 icons with `frontend`'s `sharp` from the mark geometry (see the M15.3 section of
 [docs/brand-guidelines.md](docs/brand-guidelines.md)).
+
+## Icon system (M15.4)
+
+The app's monochrome line icons were **inline SVG path literals duplicated across
+components** (a `PATHS` record + private `Icon` in `Nav.tsx`, the refresh spinner in
+`page.tsx`, the kebab in `RowActionsMenu.tsx`), so the shared style drifted and none
+was tested. M15.4 extracts a single **`Icon` component + typed `ICONS` registry**
+(`frontend/app/components/Icon.tsx`) as the source of truth: every glyph on the
+`0 0 24 24` grid, a `1.75` `currentColor` stroke with round caps, `aria-hidden` by
+default with an opt-in accessible `title` (`role="img"` + `<title>`), and
+`size` / `strokeWidth` / `filled` knobs for the non-nav glyphs (the 15px/`1.9`
+spinner, the solid-fill kebab). `Nav.tsx` (retaining its `MenuIcon` export for
+`AppShell`), the Overview refresh control and the row-actions menu now consume it.
+Icon bodies were lifted **verbatim**, so the rendered nav markup is byte-stable — a
+visual no-op locked by a test that pins the full SVG attribute set. Built strict-TDD;
+`Icon.tsx` sits on the coverage allowlist at 100%. Full reference:
+[docs/frontend-icons.md](docs/frontend-icons.md).
