@@ -22,6 +22,24 @@ All notable changes to this project are documented here. Format loosely follows
   updated (README, getting-started, operating-the-stack, troubleshooting).
 
 ### Added
+- **Accessibility & WCAG 2.2 AA audit + remediation (#174, M15.7).** The frontend
+  had good a11y instincts (`.sr-only`, `:focus-visible`, reduced-motion guards,
+  `aria-current`, a roving-tabindex helper) but **no systematic WCAG conformance
+  pass and no automated a11y assertions**. This wires **axe-core** (`jest-axe`, a
+  test-only devDependency) into the suite and audits/remediates against WCAG 2.2 AA.
+  New `app/lib/a11y.ts` (`contrastRatio`/`meetsAA`) proves **every semantic token
+  pair clears AA in both themes** — axe can't measure contrast under jsdom, so the
+  token math is the guard (`test_all_semantic_token_pairs_meet_AA`). axe suites in
+  `app/components/__a11y__/` assert **zero violations** on Overview, Costs, Login and
+  the app shell/menu, with a **seeded-violation test proving the gate works**.
+  Remediations: a new **`--accent-strong`** fill token so the primary button's white
+  label clears AA (4.95:1 dark / 6.3:1 light — was 3.2:1) while `--accent` stays
+  light for links/focus; the **mobile drawer is now a real dialog** (focus trap,
+  `Esc` closes, focus restored to the trigger); the **row overflow menu** gains
+  arrow-key roving + explicit `type="button"`; the **login error** drops raw inline
+  `crimson` for the token `.err` style + `role="alert"`. Built strict-TDD; new code
+  at **100 % coverage**; frontend-only, `next build` green. Docs:
+  [`docs/accessibility.md`](docs/accessibility.md).
 - **Light/dark/system theme toggle (#173, M15.6).** CloudWarden was **dark-only** —
   all tokens defined once in `:root`, no light palette, no `color-scheme`, no
   toggle, `prefers-color-scheme` ignored. This adds a **light** theme and a

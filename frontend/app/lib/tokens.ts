@@ -107,6 +107,7 @@ export const colorTokens = [
   "--text-strong",
   "--muted",
   "--accent",
+  "--accent-strong",
   "--on-accent",
   "--green",
   "--amber",
