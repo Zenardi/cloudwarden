@@ -186,3 +186,28 @@ explorer (Skeleton); the rest of the app is drop-in follow-up. Built strict-TDD
 `onClick`, unknown variant→base); all five primitives sit on the coverage
 allowlist at 100%. Full reference:
 [docs/frontend-components.md](docs/frontend-components.md).
+
+## Light/dark theming (M15.6)
+
+CloudWarden was **dark-only**. M15.6 adds a **light** theme and a persisted,
+system-aware toggle without touching a single component: because every surface
+reads the M15.1 semantic tokens (`var(--bg)`, `var(--text)`, …), the light theme
+simply **re-declares those same token names** under two entry points in
+`tokens.css` — `:root[data-theme="light"]` (explicit) and, for the `system`
+default, `@media (prefers-color-scheme: light) :root[data-theme="system"]`
+(OS-driven, zero JS). Dark remains the default `:root`. The light palette keeps
+each hue's identity (blue accent, green/amber/red states) and is **WCAG-AA
+verified** — every text/surface pair clears 4.5:1 (worst case `--green` on
+`--panel2` at 4.8:1). The *preference* (`system | light | dark`) is what lives on
+`<html data-theme>`; it is resolved, persisted (`localStorage["cw.theme"]`, the
+same try/catch, hydrate-after-mount pattern as the sidebar collapse) and cycled by
+[`app/lib/theme.ts`](frontend/app/lib/theme.ts) + a `ThemeToggle` mounted in the
+sidebar foot. A tiny inline `<head>` script stamps `data-theme` **before first
+paint** (so there is no flash of the wrong theme) and each theme sets
+`color-scheme` so native controls and scrollbars match; `<html>` carries
+`suppressHydrationWarning` for that one intended pre-paint mutation. Built
+strict-TDD (`matchMedia` + `localStorage` mocked: default-system, persisted
+overrides, apply/cycle/persist, live OS change, storage-throw → system fallback);
+`theme.ts` and `ThemeToggle.tsx` sit on the coverage allowlist at 100%. Full
+reference: the M15.6 section of
+[docs/frontend-design-system.md](docs/frontend-design-system.md).

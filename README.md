@@ -68,7 +68,8 @@ to see it work.
 > 📖 New here? The full **[operational manual](docs/README.md)** covers setup,
 > every screen, multi-cloud onboarding, policies, dashboards and the API.
 > Building UI? See the **[frontend design system](docs/frontend-design-system.md)**
-> (colour, type, spacing, radius, elevation & motion tokens) and the
+> (colour, type, spacing, radius, elevation & motion tokens, plus **light/dark +
+> system theming**) and the
 > **[brand guidelines](docs/brand-guidelines.md)** (logo, wordmark, favicon,
 > app icons & social card usage).
 

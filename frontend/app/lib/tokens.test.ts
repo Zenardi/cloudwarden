@@ -152,10 +152,21 @@ describe("globals.css consumes the token layer", () => {
 
 describe("token integrity", () => {
   it("test_no_duplicate_token_keys", () => {
-    const defs = [...stripComments(tokensCss).matchAll(/^\s*(--[\w-]+)\s*:/gm)].map(
-      (m) => m[1],
-    );
-    expect(defs.length).toBeGreaterThan(0);
-    expect(new Set(defs).size).toBe(defs.length);
+    // The light theme (M15.6) intentionally re-declares the base token names
+    // under its own selector, so uniqueness is enforced *within each rule block*
+    // rather than across the whole file. Innermost `{…}` bodies never nest braces.
+    const blocks = [...stripComments(tokensCss).matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]);
+    expect(blocks.length).toBeGreaterThan(0);
+    let scanned = 0;
+    for (const body of blocks) {
+      const defs = [...body.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]);
+      scanned += defs.length;
+      // No property is defined twice inside the same block.
+      expect(new Set(defs).size, `duplicate token in block: ${defs.join(", ")}`).toBe(
+        defs.length,
+      );
+    }
+    // Sanity: we actually scanned real declarations.
+    expect(scanned).toBeGreaterThan(0);
   });
 });

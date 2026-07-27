@@ -44,6 +44,60 @@ Semantic colours (role-named so components never hard-code a hex):
 | `--on-accent` | `#fff` | text/icon over an accent-filled surface |
 | `--scrim` | `rgba(4,7,14,.55)` | dimming layer behind the mobile drawer |
 
+## Light theme & theming (M15.6)
+
+CloudWarden ships **light**, **dark**, and **system** (follow-the-OS) themes. Dark
+is the default `:root`; the light theme **overrides the same semantic color token
+names** under two entry points in `tokens.css`, so every component themes for free
+(they only ever read `var(--…)`):
+
+```css
+:root[data-theme="light"] { /* explicit choice */ }
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] { /* OS-driven, zero JS */ }
+}
+```
+
+**How it resolves.** The *preference* (`system | light | dark`) lives on
+`<html data-theme>`, not the resolved value. `light`/`dark` paint via the attribute
+selector; `system` defers to the OS media query, so an OS change repaints with no
+JavaScript. The resolver, persistence (`localStorage["cw.theme"]`, mirroring
+`AppShell`'s collapse pattern), and the `ThemeToggle` control live in
+[`app/lib/theme.ts`](../frontend/app/lib/theme.ts) /
+[`app/components/ThemeToggle.tsx`](../frontend/app/components/ThemeToggle.tsx).
+
+**No flash.** A tiny inline script (`NO_FLASH_SCRIPT`) in `<head>` stamps
+`data-theme` from the persisted preference *before first paint*; `<html>` carries
+`suppressHydrationWarning` for the one intended server/client attribute mismatch.
+Each theme also sets `color-scheme` so native controls, scrollbars and the canvas
+match.
+
+**Light palette** (hue identity preserved from dark; staged once as `--light-*` in
+`tokens.css`, then remapped):
+
+| Token | Light value | Token | Light value |
+| --- | --- | --- | --- |
+| `--bg` | `#f5f7fb` | `--muted` | `#55617d` |
+| `--panel` | `#ffffff` | `--accent` | `#2159c9` |
+| `--panel2` | `#eef2f9` | `--green` | `#0f7a3e` |
+| `--border` | `#d3dbea` | `--amber` | `#8a5a12` |
+| `--text` | `#16203a` | `--red` | `#c62f37` |
+| `--text-strong` | `#0b1020` | `--scrim` | `rgba(15,20,32,.35)` |
+
+**WCAG AA contrast** — every text/surface pair clears **4.5:1** (worst case across
+`--bg` / `--panel` / `--panel2`):
+
+| Foreground | Min ratio | Foreground | Min ratio |
+| --- | --- | --- | --- |
+| `--text` | 14.4 : 1 | `--accent` (link) | 5.6 : 1 |
+| `--text-strong` | 16.9 : 1 | `--green` | 4.8 : 1 |
+| `--muted` | 5.5 : 1 | `--amber` | 5.3 : 1 |
+| `--on-accent` on `--accent` | 6.3 : 1 | `--red` | 4.8 : 1 |
+
+`--border` is a decorative hairline (not a text pair), matching the dark theme's
+low-contrast divider language; surface separation comes from the `--bg` / `--panel`
+/ `--panel2` steps.
+
 ## Type scale
 
 Body size is `--fs-base` (14px). The ramp is strictly ascending; mirror in TS is

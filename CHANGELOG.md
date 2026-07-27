@@ -13,6 +13,26 @@ All notable changes to this project are documented here. Format loosely follows
   verified green.
 
 ### Added
+- **Light/dark/system theme toggle (#173, M15.6).** CloudWarden was **dark-only** —
+  all tokens defined once in `:root`, no light palette, no `color-scheme`, no
+  toggle, `prefers-color-scheme` ignored. This adds a **light** theme and a
+  persisted, system-aware toggle **without touching a single component**: because
+  every surface reads the M15.1 semantic tokens, the light theme just **re-declares
+  those same token names** in `tokens.css` under `:root[data-theme="light"]`
+  (explicit) and `@media (prefers-color-scheme: light) :root[data-theme="system"]`
+  (OS-driven, zero JS); dark stays the default `:root`. The light palette preserves
+  each hue's identity and is **WCAG-AA verified** (every text/surface pair ≥ 4.5:1;
+  worst case `--green` on `--panel2` at 4.8:1). The preference (`system|light|dark`)
+  lives on `<html data-theme>`, resolved/persisted (`localStorage["cw.theme"]`,
+  reusing `AppShell`'s try/catch, hydrate-after-mount collapse pattern) and cycled
+  by `app/lib/theme.ts` + a `ThemeToggle` in the sidebar foot. A pre-paint inline
+  `<head>` script stamps `data-theme` **before first paint** (no theme flash), each
+  theme sets `color-scheme` so native controls/scrollbars match, and `<html>`
+  carries `suppressHydrationWarning` for that one intended mutation. Built strict-TDD
+  (`matchMedia`+`localStorage` mocked); `theme.ts` and `ThemeToggle.tsx` at **100 %
+  coverage**; frontend-only, `next build` green, verified in the running app across
+  light/dark/system with no flash. Docs:
+  [`docs/frontend-design-system.md`](docs/frontend-design-system.md) (M15.6 section).
 - **UI component primitives — `Button` / `Badge` / `Card` / `EmptyState` /
   `Skeleton` (#172, M15.5).** The UI's building blocks were **bare CSS classes
   applied by hand across ~22 pages** (`button.primary`/`.approve`/`.reject`,
