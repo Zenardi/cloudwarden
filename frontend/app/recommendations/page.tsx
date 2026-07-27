@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiGet, apiPost, money, shortId } from "../lib/api";
 import type { CommitmentData, Recommendation } from "../lib/api";
 import { resourceTypeFromId } from "../lib/format";
+import { Badge, Button } from "../components/ui";
 
 export default function Recommendations() {
   const [recs, setRecs] = useState<Recommendation[]>([]);
@@ -158,35 +159,35 @@ export default function Recommendations() {
               </td>
               <td>{r.action}</td>
               <td>{r.recommended_sku || "—"}</td>
-              <td><span className={`badge ${r.risk}`}>{r.risk}</span></td>
+              <td><Badge variant={r.risk}>{r.risk}</Badge></td>
               <td className="num">{Math.round((r.confidence || 0) * 100)}%</td>
               <td className="num">{money(r.est_monthly_savings, r.currency)}</td>
               <td className="muted">{r.source}</td>
-              <td><span className={`badge ${r.status}`}>{r.status}</span></td>
+              <td><Badge variant={r.status}>{r.status}</Badge></td>
               <td>
                 <div className="row-actions">
-                  <button
-                    className="approve"
+                  <Button
+                    variant="approve"
                     disabled={busy === r.id || r.status === "approved"}
                     onClick={() => decide(r.id, "approve")}
                   >
                     Approve
-                  </button>
-                  <button
-                    className="reject"
+                  </Button>
+                  <Button
+                    variant="reject"
                     disabled={busy === r.id || r.status === "rejected"}
                     onClick={() => decide(r.id, "reject")}
                   >
                     Reject
-                  </button>
+                  </Button>
                   {r.status === "approved" && r.category !== "commitment" && (
-                    <button
-                      className="primary"
+                    <Button
+                      variant="primary"
                       disabled={busy === r.id}
                       onClick={() => remediate(r.id)}
                     >
                       Remediate (dry-run)
-                    </button>
+                    </Button>
                   )}
                 </div>
               </td>

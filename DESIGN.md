@@ -164,3 +164,25 @@ Icon bodies were lifted **verbatim**, so the rendered nav markup is byte-stable 
 visual no-op locked by a test that pins the full SVG attribute set. Built strict-TDD;
 `Icon.tsx` sits on the coverage allowlist at 100%. Full reference:
 [docs/frontend-icons.md](docs/frontend-icons.md).
+
+## UI component primitives (M15.5)
+
+The UI's building blocks — buttons, badges, cards, empty states, skeletons — were
+**bare `globals.css` classes applied by hand across ~22 pages**, so variants
+drifted, the loading/disabled/empty states were re-implemented per page, and none
+was unit-tested in isolation. M15.5 introduces a small **typed, tested primitive
+library** (`frontend/app/components/ui/`: `Button`, `Badge`, `Card`/`KpiCard`,
+`EmptyState`, `Skeleton`, plus an `index.ts` barrel) that **wraps — never
+restyles** — that CSS contract: each primitive emits the exact classes pages
+already hand-wrote (`button.primary`/`.approve`/`.reject`, `.badge.<severity|
+status>`, `.card`/`.value`/`.card-note`, `.panel-empty`, `.skeleton skeleton-*`),
+so adoption is a visual no-op. What it consolidates is the *state*: button
+`loading` (a spinner reusing the `cw-spin` keyframe) + `disabled`, badge
+severity/status → class + text, the `KpiCard` unavailable em-dash (never a
+fabricated `$0.00`), and the standard empty/skeleton shapes, all behind props.
+Adopted as proof on the Recommendations page (Button + Badge) and the Cost
+explorer (Skeleton); the rest of the app is drop-in follow-up. Built strict-TDD
+(positive **and** negative cases — variant→class, disabled/loading blocks
+`onClick`, unknown variant→base); all five primitives sit on the coverage
+allowlist at 100%. Full reference:
+[docs/frontend-components.md](docs/frontend-components.md).

@@ -13,6 +13,22 @@ All notable changes to this project are documented here. Format loosely follows
   verified green.
 
 ### Added
+- **UI component primitives — `Button` / `Badge` / `Card` / `EmptyState` /
+  `Skeleton` (#172, M15.5).** The UI's building blocks were **bare CSS classes
+  applied by hand across ~22 pages** (`button.primary`/`.approve`/`.reject`,
+  `.badge.low|medium|high`, `.card`/`.kpi`, `.panel-empty`, `.skeleton*`), so
+  variants drifted, the loading / disabled / empty states were re-implemented per
+  page, and none was unit-tested in isolation. This adds a small **typed, tested
+  primitive library** in `frontend/app/components/ui/` that **wraps — never
+  restyles** — the existing `globals.css` contract: each component emits the exact
+  classes pages already hand-wrote (a visual no-op), while encapsulating the
+  repeated states (button `loading`/`disabled`, badge severity/status mapping,
+  `KpiCard` unavailable `—`, standard `EmptyState` & `Skeleton`). Adopted as proof
+  on `app/recommendations/page.tsx` (Button + Badge) and `app/costs/page.tsx`
+  (Skeleton); the rest are left for incremental follow-up. Built strict-TDD (specs
+  first, positive **and** negative cases); all five primitives at **100 % coverage**;
+  frontend-only, `next build` green, migrated pages verified pixel-identical in the
+  running app. Docs: [`docs/frontend-components.md`](docs/frontend-components.md).
 - **Reusable icon system — `Icon` component & registry (#171, M15.4).** Line icons
   were **inline SVG path literals duplicated across components** — a `PATHS` record
   and private `Icon` in `Nav.tsx`, the refresh spinner in `page.tsx`, the kebab in
