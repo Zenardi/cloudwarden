@@ -50,25 +50,32 @@ secrets: ## Secret-scan the working tree with gitleaks — fail on any finding (
 run-mock: ## Run the full pipeline against fixtures (no Azure), local
 	cd backend && FINOPS_MOCK=1 DATABASE_URL=$${DATABASE_URL:-postgresql+psycopg://finops:finops@localhost:5432/finops} python -m cloudwarden.cli run --mock
 
-up: ## Start the full stack + populate data (mock/fake by default; `make up LIVE=1` = real .env data)
+up: ## Start the full stack (empty DB by default; `MOCK=1` = fake data, `LIVE=1` = real .env data)
 	$(if $(LIVE),FINOPS_MOCK=0 ,)$(COMPOSE) up -d --build
-	@$(MAKE) --no-print-directory _populate LIVE="$(LIVE)"
+	@$(MAKE) --no-print-directory _populate LIVE="$(LIVE)" MOCK="$(MOCK)"
 
-up-core: ## Start without the frontend (db + backend + grafana) + populate (LIVE=1 for real .env data)
+up-core: ## Start db + backend + grafana (empty DB by default; `MOCK=1` = fake data, `LIVE=1` = real .env data)
 	$(if $(LIVE),FINOPS_MOCK=0 ,)$(COMPOSE) up -d --build db backend grafana
-	@$(MAKE) --no-print-directory _populate LIVE="$(LIVE)"
+	@$(MAKE) --no-print-directory _populate LIVE="$(LIVE)" MOCK="$(MOCK)"
 
 up-all: up ## Alias for `up` (frontend is part of the default stack)
 
-# Populate the running stack's data: mock (fake) fixtures by default, or a real collection
-# from the .env credentials when LIVE=1. `compose run` waits for the db healthcheck first.
+# Populate the running stack's data. Default is NONE: the API creates the schema on
+# boot (and `initdb` below makes an empty, ready schema explicit), so the app comes up
+# clean with no fabricated rows. Opt in with MOCK=1 (fake fixtures) or LIVE=1 (real
+# collection from the .env credentials); LIVE wins if both are set. `compose run` waits
+# for the db healthcheck first.
 _populate:
-	@if [ -z "$(LIVE)" ]; then \
-		echo ">> Seeding mock (fake) data — run 'make up LIVE=1' to use real data from .env instead"; \
-		$(COMPOSE) run --rm backend run --mock; \
-	else \
+	@if [ -n "$(LIVE)" ]; then \
 		echo ">> LIVE=1: collecting real data from .env (FINOPS_MOCK=0; only credentialed clouds are collected)"; \
 		FINOPS_MOCK=0 $(COMPOSE) run --rm backend run; \
+	elif [ -n "$(MOCK)" ]; then \
+		echo ">> MOCK=1: seeding mock (fake) data into the database"; \
+		$(COMPOSE) run --rm backend run --mock; \
+	else \
+		echo ">> Empty database — no data seeded. Ensuring the schema exists…"; \
+		echo ">> Add data with: 'make up MOCK=1' (fake) or 'make up LIVE=1' (real, from .env)."; \
+		$(COMPOSE) run --rm backend initdb; \
 	fi
 
 down: ## Stop the stack

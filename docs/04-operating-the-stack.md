@@ -112,7 +112,7 @@ docker compose exec -T db psql -U finops -d finops < finops-backup.sql
 
 ```bash
 docker compose down -v          # removes pgdata, appdata, grafana-data
-make up && make initdb          # rebuild fresh, then re-seed
+make up MOCK=1                   # rebuild fresh + re-seed mock data (omit MOCK=1 to start empty)
 ```
 
 ## Upgrading

@@ -12,6 +12,15 @@ All notable changes to this project are documented here. Format loosely follows
   Trivy filesystem scan on `main`. Frontend-only, patch-level; `next build`
   verified green.
 
+### Changed
+- **`make up` no longer seeds mock data by default.** `make up` (and `make up-core`)
+  now start the stack with an **empty database** — the schema is created on API boot,
+  but no rows are fabricated. Seeding is **opt-in**: `make up MOCK=1` for fake demo
+  data, `make up LIVE=1` for a real collection from `.env` (unchanged; `LIVE` wins if
+  both flags are set). `make seed` still seeds mock data on a running stack. Reverses
+  the earlier auto-seed default so a plain `make up` never writes fake data. Docs
+  updated (README, getting-started, operating-the-stack, troubleshooting).
+
 ### Added
 - **UI component primitives — `Button` / `Badge` / `Card` / `EmptyState` /
   `Skeleton` (#172, M15.5).** The UI's building blocks were **bare CSS classes
