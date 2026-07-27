@@ -26,6 +26,19 @@
      lighter panel2 surface too (was 4.07:1); still unmistakably red, hue-stable. */
   --red: #e86b6d;
 
+  /* --- Color: categorical chart palette (M15.8) ----------------------------
+     Distinct hues for share-of-total charts (pie/bars) so slice colour never
+     lives as a raw hex in a component. The first three + sixth reuse the
+     semantic tokens (theme for free); purple/teal add two more categories;
+     `--chart-other` is the muted aggregate ("Remaining"/"Other") slice. */
+  --chart-1: var(--accent);
+  --chart-2: var(--green);
+  --chart-3: var(--amber);
+  --chart-4: #c17ee0;
+  --chart-5: #4bc8d2;
+  --chart-6: var(--red);
+  --chart-other: #6b7a99;
+
   /* --- Color: semantic -----------------------------------------------------
      Named for role so components never reach for a raw hex. */
   --text-strong: #fff; /* strongest text — brand names in the sidebar/top bar */
@@ -149,6 +162,10 @@
   --green: var(--light-green);
   --amber: var(--light-amber);
   --red: var(--light-red);
+  /* Darken the two literal chart hues + the aggregate slice for light surfaces. */
+  --chart-4: #8f42b0;
+  --chart-5: #1f8a97;
+  --chart-other: #55617d;
   --text-strong: var(--light-text-strong);
   --scrim: var(--light-scrim);
   color-scheme: light;
@@ -166,6 +183,9 @@
     --green: var(--light-green);
     --amber: var(--light-amber);
     --red: var(--light-red);
+    --chart-4: #8f42b0;
+    --chart-5: #1f8a97;
+    --chart-other: #55617d;
     --text-strong: var(--light-text-strong);
     --scrim: var(--light-scrim);
     color-scheme: light;

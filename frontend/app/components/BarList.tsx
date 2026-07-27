@@ -1,4 +1,6 @@
 import { money } from "../lib/api";
+import { COPY } from "../lib/copy";
+import { formatPct } from "../lib/format";
 
 export interface BarItem {
   key: string;
@@ -23,7 +25,7 @@ export function BarList({ items, max = 15 }: { items: BarItem[]; max?: number })
   const rows = items.slice(0, max);
   const total = items.reduce((s, r) => s + (r.value || 0), 0);
   const peak = rows.reduce((m, r) => Math.max(m, r.value || 0), 0);
-  if (rows.length === 0) return <p className="muted">No data.</p>;
+  if (rows.length === 0) return <p className="muted">{COPY.empty.generic}</p>;
 
   return (
     <div className="bars">
@@ -31,20 +33,20 @@ export function BarList({ items, max = 15 }: { items: BarItem[]; max?: number })
         const share = total > 0 ? r.value / total : 0;
         // Clamp to [0,1]: net-credit rows (cost < 0) would otherwise flip the bar.
         const fill = peak > 0 ? Math.max(0, Math.min(1, r.value / peak)) : 0;
-        const pct = share > 0 && Math.round(share * 100) === 0 ? "<1" : Math.round(share * 100);
+        const pct = formatPct(share);
         return (
           <div
             className="bar-row"
             key={r.key}
             role="img"
-            aria-label={`${r.label}${r.sub ? `, ${r.sub}` : ""}: ${money(r.value, r.currency)}, ${pct}% of total`}
+            aria-label={`${r.label}${r.sub ? `, ${r.sub}` : ""}: ${money(r.value, r.currency)}, ${pct} of total`}
           >
             <span className="bar-label" title={r.sub ? `${r.label} · ${r.sub}` : r.label}>
               {r.label}
               {r.sub && <span className="bar-sub"> · {r.sub}</span>}
             </span>
             <span className="bar-val">
-              {money(r.value, r.currency)} · {pct}%
+              {money(r.value, r.currency)} · {pct}
             </span>
             <div className="bar-track" aria-hidden="true">
               <div className="bar-fill" style={{ ["--fill" as string]: fill.toFixed(3) }} />
