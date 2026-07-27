@@ -3482,13 +3482,16 @@ def latest_run(session: Session) -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
-def _cost_scope(days: int, provider: str | None) -> tuple[str, dict[str, Any]]:
+def _cost_scope(
+    days: int, provider: str | None, subscription_id: str | None = None
+) -> tuple[str, dict[str, Any]]:
     """WHERE fragment + bound params scoping ``cost_snapshots`` to a day window
-    and (optionally) one cloud (#116). The window uses ``make_interval`` (as in
-    #113); the provider filter reads the native ``cost_snapshots.provider`` column
-    (M14.11) so a cost row is attributable to its cloud without a subscriptions
-    join. Both are bound parameters — injection-safe. ``provider`` None/"" means
-    all clouds."""
+    and (optionally) one cloud (#116) and/or one account (M16). The window uses
+    ``make_interval`` (as in #113); the provider filter reads the native
+    ``cost_snapshots.provider`` column (M14.11) so a cost row is attributable to
+    its cloud without a subscriptions join, and ``subscription_id`` narrows to a
+    single account (per-account analysis, M16). All are bound parameters —
+    injection-safe. ``provider``/``subscription_id`` None/"" mean no such filter."""
     sql = (
         " WHERE cost_type = 'Amortized' "
         "AND usage_date >= CURRENT_DATE - make_interval(days => :days)"
@@ -3497,13 +3500,19 @@ def _cost_scope(days: int, provider: str | None) -> tuple[str, dict[str, Any]]:
     if provider:
         sql += " AND provider = :provider"
         params["provider"] = provider
+    if subscription_id:
+        sql += " AND subscription_id = :subscription_id"
+        params["subscription_id"] = subscription_id
     return sql, params
 
 
 def cost_by_type(
-    session: Session, days: int = 30, provider: str | None = None
+    session: Session,
+    days: int = 30,
+    provider: str | None = None,
+    subscription_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    where, params = _cost_scope(days, provider)
+    where, params = _cost_scope(days, provider, subscription_id)
     return _rows(
         session,
         "SELECT resource_type, SUM(cost) AS cost, currency FROM cost_snapshots"
@@ -3514,9 +3523,12 @@ def cost_by_type(
 
 
 def cost_by_region(
-    session: Session, days: int = 30, provider: str | None = None
+    session: Session,
+    days: int = 30,
+    provider: str | None = None,
+    subscription_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    where, params = _cost_scope(days, provider)
+    where, params = _cost_scope(days, provider, subscription_id)
     return _rows(
         session,
         "SELECT location, SUM(cost) AS cost, currency FROM cost_snapshots"
@@ -3526,7 +3538,25 @@ def cost_by_region(
     )
 
 
-def cost_by_resource(session: Session, limit: int = 50) -> list[dict[str, Any]]:
+def cost_by_resource(
+    session: Session, limit: int = 50, subscription_id: str | None = None
+) -> list[dict[str, Any]]:
+    # The unscoped path reads the pre-aggregated view (unchanged, byte-for-byte).
+    # A subscription scope (M16) can't use the view (it has no account column), so
+    # it runs the same shape inline with a bound ``subscription_id`` predicate.
+    if subscription_id:
+        return _rows(
+            session,
+            "SELECT resource_id, resource_type, location, resource_group, "
+            "SUM(cost) AS cost, currency FROM cost_snapshots "
+            "WHERE cost_type = 'Amortized' "
+            "AND usage_date >= (CURRENT_DATE - INTERVAL '30 days') "
+            "AND subscription_id = :subscription_id "
+            "GROUP BY resource_id, resource_type, location, resource_group, currency "
+            "ORDER BY cost DESC LIMIT :limit",
+            subscription_id=subscription_id,
+            limit=limit,
+        )
     return _rows(
         session,
         "SELECT * FROM v_cost_by_resource ORDER BY cost DESC LIMIT :limit",
@@ -3534,8 +3564,13 @@ def cost_by_resource(session: Session, limit: int = 50) -> list[dict[str, Any]]:
     )
 
 
-def total_cost(session: Session, days: int = 30, provider: str | None = None) -> float:
-    where, params = _cost_scope(days, provider)
+def total_cost(
+    session: Session,
+    days: int = 30,
+    provider: str | None = None,
+    subscription_id: str | None = None,
+) -> float:
+    where, params = _cost_scope(days, provider, subscription_id)
     rows = _rows(
         session,
         "SELECT COALESCE(SUM(cost), 0) AS total FROM cost_snapshots" + where,
@@ -3544,7 +3579,9 @@ def total_cost(session: Session, days: int = 30, provider: str | None = None) ->
     return float(rows[0]["total"]) if rows else 0.0
 
 
-def cost_trend(session: Session, days: int = 30) -> dict[str, Any]:
+def cost_trend(
+    session: Session, days: int = 30, subscription_id: str | None = None
+) -> dict[str, Any]:
     """Amortized cost for the current ``days``-day window vs the immediately
     prior window of the same length, plus a daily series across the current
     window.
@@ -3552,14 +3589,21 @@ def cost_trend(session: Session, days: int = 30) -> dict[str, Any]:
     ``days`` is bound as a parameter (injection-safe). Numeric costs are cast to
     float for JSON. ``delta_pct`` is ``None`` when the prior window is empty
     (a division-by-zero guard, so a first-ever period never reports a bogus %).
+    ``subscription_id`` optionally scopes the whole trend to one account (M16);
+    omitting it keeps the pooled all-account series (unchanged behaviour).
     """
+    # A bound per-account predicate shared by all three queries (injection-safe).
+    sub_filter = " AND subscription_id = :subscription_id" if subscription_id else ""
+    sub_param: dict[str, Any] = {"subscription_id": subscription_id} if subscription_id else {}
     series_rows = _rows(
         session,
         "SELECT usage_date, SUM(cost) AS cost FROM cost_snapshots "
         "WHERE cost_type = 'Amortized' "
-        "AND usage_date >= CURRENT_DATE - make_interval(days => :days) "
-        "GROUP BY usage_date ORDER BY usage_date",
+        "AND usage_date >= CURRENT_DATE - make_interval(days => :days)"
+        + sub_filter
+        + " GROUP BY usage_date ORDER BY usage_date",
         days=days,
+        **sub_param,
     )
     series = [{"date": r["usage_date"].isoformat(), "cost": float(r["cost"])} for r in series_rows]
     total = round(sum(item["cost"] for item in series), 6)
@@ -3569,16 +3613,19 @@ def cost_trend(session: Session, days: int = 30) -> dict[str, Any]:
         "SELECT COALESCE(SUM(cost), 0) AS total FROM cost_snapshots "
         "WHERE cost_type = 'Amortized' "
         "AND usage_date >= CURRENT_DATE - make_interval(days => :prior_days) "
-        "AND usage_date < CURRENT_DATE - make_interval(days => :days)",
+        "AND usage_date < CURRENT_DATE - make_interval(days => :days)" + sub_filter,
         days=days,
         prior_days=days * 2,
+        **sub_param,
     )
     prior_total = float(prior_rows[0]["total"]) if prior_rows else 0.0
 
     currency_rows = _rows(
         session,
-        "SELECT currency FROM cost_snapshots WHERE cost_type = 'Amortized' "
-        "ORDER BY usage_date DESC LIMIT 1",
+        "SELECT currency FROM cost_snapshots WHERE cost_type = 'Amortized'"
+        + sub_filter
+        + " ORDER BY usage_date DESC LIMIT 1",
+        **sub_param,
     )
     currency = currency_rows[0]["currency"] if currency_rows else "USD"
 
@@ -3596,7 +3643,12 @@ def cost_trend(session: Session, days: int = 30) -> dict[str, Any]:
     }
 
 
-def cost_monthly(session: Session, months: int = 6, provider: str | None = None) -> dict[str, Any]:
+def cost_monthly(
+    session: Session,
+    months: int = 6,
+    provider: str | None = None,
+    subscription_id: str | None = None,
+) -> dict[str, Any]:
     """Amortized spend bucketed by calendar month over the last ``months`` months
     (including the current, partial one). The window is **zero-filled** — a month with
     no cost rows is returned at ``0`` so the series always spans the selected range and
@@ -3611,8 +3663,11 @@ def cost_monthly(session: Session, months: int = 6, provider: str | None = None)
     join_filter = ""
     params: dict[str, Any] = {"back": months - 1}
     if provider:
-        join_filter = " AND c.provider = :provider"
+        join_filter += " AND c.provider = :provider"
         params["provider"] = provider
+    if subscription_id:
+        join_filter += " AND c.subscription_id = :subscription_id"
+        params["subscription_id"] = subscription_id
     rows = _rows(
         session,
         "SELECT to_char(m.month, 'YYYY-MM') AS month, "
@@ -3637,7 +3692,26 @@ def cost_monthly(session: Session, months: int = 6, provider: str | None = None)
     return {"months": months, "currency": currency, "series": series}
 
 
-def latest_recommendations(session: Session, limit: int = 200) -> list[dict[str, Any]]:
+def latest_recommendations(
+    session: Session, limit: int = 200, subscription_id: str | None = None
+) -> list[dict[str, Any]]:
+    # Unscoped: the global ``v_latest_recommendations`` view (latest succeeded run
+    # overall) — unchanged behaviour. Scoped (M16): ``recommendations`` has no
+    # account column, so join through ``runs`` and pick the latest succeeded run
+    # *for that account*, then return its recommendations.
+    if subscription_id:
+        return _rows(
+            session,
+            "SELECT r.* FROM recommendations r "
+            "WHERE r.run_id = ("
+            "  SELECT run_id FROM runs "
+            "  WHERE subscription_id = :subscription_id AND status = 'succeeded' "
+            "  ORDER BY started_at DESC LIMIT 1"
+            ") "
+            "ORDER BY r.priority ASC, r.est_monthly_savings DESC LIMIT :limit",
+            subscription_id=subscription_id,
+            limit=limit,
+        )
     return _rows(
         session,
         "SELECT * FROM v_latest_recommendations ORDER BY priority ASC, est_monthly_savings DESC "
@@ -3646,11 +3720,18 @@ def latest_recommendations(session: Session, limit: int = 200) -> list[dict[str,
     )
 
 
-def latest_ai_summary(session: Session) -> dict[str, Any] | None:
+def latest_ai_summary(
+    session: Session, subscription_id: str | None = None
+) -> dict[str, Any] | None:
+    # The latest summary overall, or (M16) the latest for one account via its run.
+    sub_filter = " WHERE r.subscription_id = :subscription_id" if subscription_id else ""
+    sub_param: dict[str, Any] = {"subscription_id": subscription_id} if subscription_id else {}
     rows = _rows(
         session,
-        "SELECT s.* FROM ai_summaries s JOIN runs r ON s.run_id = r.run_id "
-        "ORDER BY r.started_at DESC LIMIT 1",
+        "SELECT s.* FROM ai_summaries s JOIN runs r ON s.run_id = r.run_id"
+        + sub_filter
+        + " ORDER BY r.started_at DESC LIMIT 1",
+        **sub_param,
     )
     return rows[0] if rows else None
 
@@ -3693,7 +3774,9 @@ _POSTURE_MEASURES = (
 )
 
 
-def governance_posture(session: Session, *, provider: str | None = None) -> dict[str, Any]:
+def governance_posture(
+    session: Session, *, provider: str | None = None, subscription_id: str | None = None
+) -> dict[str, Any]:
     """Compliance posture (M9.1, M12.4): compliant vs non-compliant rollups.
 
     Reads ``v_governance_posture`` — the latest execution per ``(policy,
@@ -3704,20 +3787,25 @@ def governance_posture(session: Session, *, provider: str | None = None) -> dict
     be framed against a compliance framework; policies without one are excluded.
 
     ``provider`` filters the *entire* response to one cloud (``azure``/``aws``/``gcp``);
-    ``None`` (the default) spans all clouds — the cross-cloud single pane. With
-    nothing executed yet the totals are zeroed and the group lists empty — the empty
-    state is data, never an error.
+    ``None`` (the default) spans all clouds — the cross-cloud single pane.
+    ``subscription_id`` narrows it further to a single account (per-account analysis,
+    M16); ``None`` spans every account. With nothing executed yet the totals are
+    zeroed and the group lists empty — the empty state is data, never an error.
     """
-    # Optional provider predicate, bound as a parameter (injection-safe). ``where`` is
-    # for the group queries that carry no filter today; ``and_`` extends by_control's
-    # existing WHERE. Both are empty strings when no provider is requested.
+    # Optional predicates, bound as parameters (injection-safe). ``where`` is for the
+    # group queries that carry no filter today; ``and_`` extends by_control's existing
+    # WHERE. Both are empty strings when nothing is requested. Provider and account
+    # combine (AND) so an operator can pin one cloud *and* one account.
     params: dict[str, Any] = {}
-    where = ""
-    and_ = ""
+    clauses: list[str] = []
     if provider:
         params["provider"] = provider
-        where = " WHERE gp.provider = :provider"
-        and_ = " AND gp.provider = :provider"
+        clauses.append("gp.provider = :provider")
+    if subscription_id:
+        params["subscription_id"] = subscription_id
+        clauses.append("gp.subscription_id = :subscription_id")
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    and_ = "".join(" AND " + c for c in clauses)
 
     totals = _rows(
         session,

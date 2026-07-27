@@ -22,6 +22,28 @@ All notable changes to this project are documented here. Format loosely follows
   updated (README, getting-started, operating-the-stack, troubleshooting).
 
 ### Added
+- **Global per-subscription/account analysis filter (#186, M16).** A new account
+  picker in the sidebar re-scopes the **whole platform** to one subscription/account
+  instead of always pooling every account together. Selecting an account re-pulls
+  cost (KPI, drivers, trend, monthly, top resources), governance posture,
+  recommendations and the AI summary for that account across every page; an explicit
+  **"All accounts"** option keeps the aggregate view. The selection persists to
+  `localStorage` (`cw.subscription`) and, on the Overview, round-trips through the URL
+  (`?subscription=…`) so a filtered view is shareable/bookmarkable.
+  - **Backend (additive, backwards-compatible).** The cost read path
+    (`repository._cost_scope` + `total_cost`/`cost_by_type`/`by_region`/`by_resource`/
+    `cost_trend`/`cost_monthly`), `latest_recommendations` (scoped via the
+    `recommendations.run_id → runs.subscription_id` join, since recommendations carry
+    no account id), `governance_posture` and `latest_ai_summary` all take an optional
+    `subscription_id`; the endpoints (`/api/costs/*`, `/api/recommendations`,
+    `/api/governance/posture`, `/api/summary`) accept a `subscription_id` query param.
+    **Omitting it (or `subscription_id=all`) returns the pre-M16 aggregate response
+    byte-for-byte** — no breaking change. The provider and account filters compose.
+  - **Frontend.** A global `SubscriptionScopeProvider`/`useSubscriptionScope` context
+    (mounted in `AppShell`) holds the selection; a native, keyboard-operable,
+    screen-reader-labelled `<select>` (`SubscriptionPicker`, grouped by cloud) drives
+    it from the sidebar; `lib/scope.ts` and `lib/api.ts` gained the `subscription`
+    URL param + `subscription_id` query threading.
 - **Professional voice, microcopy & empty/error/loading polish (#175, M15.8).**
   Copy across the app was functional but inconsistent and unbranded — mixed
   terminology, terse machine errors (raw `String(e)`), ad-hoc empty states, and a

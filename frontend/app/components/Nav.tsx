@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import Brand from "./Brand";
 import Icon, { type IconName } from "./Icon";
+import SubscriptionPicker from "./SubscriptionPicker";
 import ThemeToggle from "./ThemeToggle";
 
 /** Hamburger glyph reused by the mobile top bar in AppShell. */
@@ -100,6 +101,9 @@ export default function Sidebar({ collapsed, onToggleCollapse, onCloseMobile }: 
           <Icon name="close" className="nav-ico" />
         </button>
       </div>
+
+      {/* Global per-account analysis scope (M16) — re-scopes every page at once. */}
+      <SubscriptionPicker />
 
       <nav className="sidebar-nav" aria-label="Primary">
         {GROUPS.map((group, gi) => (

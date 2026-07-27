@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { SubscriptionScopeProvider } from "../lib/subscriptionScope";
 import AuthGate from "./AuthGate";
 import Brand from "./Brand";
 import Sidebar, { MenuIcon } from "./Nav";
@@ -107,53 +108,60 @@ export default function AppShell({ children }: { children: ReactNode }) {
     }
   }, [mobileOpen]);
 
+  // One scope provider wraps every route (M16), so switching accounts in the sidebar
+  // re-scopes the whole app and the selection survives client-side navigation. It sits
+  // outside the noChrome branch so toggling to/from `/login` doesn't remount it.
   if (noChrome) {
     return (
-      <div className="app-shell" data-nochrome="true">
+      <SubscriptionScopeProvider>
+        <div className="app-shell" data-nochrome="true">
+          <main className="content">
+            <div className="container">
+              <AuthGate>{children}</AuthGate>
+            </div>
+          </main>
+        </div>
+      </SubscriptionScopeProvider>
+    );
+  }
+
+  return (
+    <SubscriptionScopeProvider>
+      <div
+        className="app-shell"
+        ref={shellRef}
+        data-collapsed={collapsed ? "true" : "false"}
+        data-mobile-open={mobileOpen ? "true" : "false"}
+      >
+        <div className="mobile-bar">
+          <button
+            ref={hamburgerRef}
+            className="hamburger"
+            aria-label="Open navigation"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+          >
+            <MenuIcon />
+          </button>
+          <span className="mobile-brand">
+            <Brand variant="lockup" size={20} />
+          </span>
+        </div>
+
+        <div className="scrim" onClick={() => setMobileOpen(false)} aria-hidden />
+
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((c) => !c)}
+          onCloseMobile={() => setMobileOpen(false)}
+        />
+
         <main className="content">
           <div className="container">
             <AuthGate>{children}</AuthGate>
           </div>
         </main>
       </div>
-    );
-  }
-
-  return (
-    <div
-      className="app-shell"
-      ref={shellRef}
-      data-collapsed={collapsed ? "true" : "false"}
-      data-mobile-open={mobileOpen ? "true" : "false"}
-    >
-      <div className="mobile-bar">
-        <button
-          ref={hamburgerRef}
-          className="hamburger"
-          aria-label="Open navigation"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen(true)}
-        >
-          <MenuIcon />
-        </button>
-        <span className="mobile-brand">
-          <Brand variant="lockup" size={20} />
-        </span>
-      </div>
-
-      <div className="scrim" onClick={() => setMobileOpen(false)} aria-hidden />
-
-      <Sidebar
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        onCloseMobile={() => setMobileOpen(false)}
-      />
-
-      <main className="content">
-        <div className="container">
-          <AuthGate>{children}</AuthGate>
-        </div>
-      </main>
-    </div>
+    </SubscriptionScopeProvider>
   );
 }

@@ -7,10 +7,12 @@ import {
   listForecasts,
   money,
   shortId,
+  withSubscription,
   type CostAnomaly,
   type CostForecast,
 } from "../lib/api";
 import { prettyType } from "../lib/format";
+import { useSubscriptionScope } from "../lib/subscriptionScope";
 import { BarList, type BarItem } from "../components/BarList";
 import { CostPie, type PieSlice } from "../components/CostPie";
 import { Skeleton } from "../components/ui";
@@ -44,14 +46,18 @@ export default function Costs() {
   const [carbon, setCarbon] = useState<CarbonSummary | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
+  // Global per-account scope (M16): the cost breakdowns re-pull for the selected
+  // account; anomalies/forecasts/carbon stay tenant-wide (not account-scoped).
+  const { subscription } = useSubscriptionScope();
 
   useEffect(() => {
+    setLoading(true);
     (async () => {
       try {
         const [t, r, res] = await Promise.all([
-          apiGet<Slice[]>("/api/costs/by-type"),
-          apiGet<Slice[]>("/api/costs/by-region"),
-          apiGet<Slice[]>("/api/costs/by-resource?limit=25"),
+          apiGet<Slice[]>(withSubscription("/api/costs/by-type", subscription)),
+          apiGet<Slice[]>(withSubscription("/api/costs/by-region", subscription)),
+          apiGet<Slice[]>(withSubscription("/api/costs/by-resource?limit=25", subscription)),
         ]);
         setByType(t);
         setByRegion(r);
@@ -84,7 +90,7 @@ export default function Costs() {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [subscription]);
 
   // Severity chip colours (inline so the panel needs no new stylesheet rules).
   const sevColor: Record<string, string> = {

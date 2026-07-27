@@ -11,6 +11,7 @@ import {
   getCostTrend,
   money,
   shortId,
+  withSubscription,
 } from "./lib/api";
 import type { AISummary, CostTrend as CostTrendData, Posture, Recommendation } from "./lib/api";
 import type { Loadable } from "./lib/loadable";
@@ -18,6 +19,7 @@ import { COPY } from "./lib/copy";
 import { deriveSavings } from "./lib/savings";
 import { prettyType, resourceTypeFromId } from "./lib/format";
 import { DEFAULT_DAYS, DEFAULT_PROVIDER, parseScope, scopeToQuery } from "./lib/scope";
+import { useSubscriptionScope } from "./lib/subscriptionScope";
 import { CostTrend } from "./components/CostTrend";
 import Icon from "./components/Icon";
 import { MonthlyCostChart } from "./components/MonthlyCostChart";
@@ -292,14 +294,19 @@ export default function Overview() {
   // when the run resolves, so a refresh announces *once* instead of the KPI trio
   // and the whole summary being re-read by the container `aria-live`s it replaces.
   const [status, setStatus] = useState("");
+  // Global per-account scope (M16). Switching the sidebar account re-pulls every
+  // panel below (summary + recs are now account-scoped too) and round-trips through
+  // the URL alongside the range/cloud so a shared link reproduces the exact view.
+  const { subscription, setSubscription } = useSubscriptionScope();
 
-  // Base fetches — not day/cloud scoped (AI summary, latest run, recommendations).
-  const refresh = useCallback(() => {
+  // Base fetches — account-scoped (M16) but not day/cloud scoped (AI summary, latest
+  // run, recommendations). The run stamp is global, so it's fetched unscoped.
+  const refresh = useCallback((sub: string) => {
     setSummary(LOADING);
     setRun(LOADING);
     setRecs(LOADING);
     // Each request settles independently: a partial outage still shows what loaded.
-    load<AISummary | null>("/api/summary").then(setSummary);
+    load<AISummary | null>(withSubscription("/api/summary", sub)).then(setSummary);
     load<RunLatest | null>("/api/runs/latest").then((r) => {
       setRun(r);
       if (r.state === "ok") {
@@ -309,48 +316,52 @@ export default function Overview() {
         setStatus("Couldn’t refresh data.");
       }
     });
-    load<Recommendation[]>("/api/recommendations").then(setRecs);
+    load<Recommendation[]>(withSubscription("/api/recommendations", sub)).then(setRecs);
   }, []);
 
-  // Day/cloud-scoped fetches — re-pulled when the range or cloud filter changes
-  // so every scoped panel (cost KPI, cost drivers, posture, trend) stays
-  // consistent. The trend endpoint is day-scoped only (#113); the provider
-  // filter applies to the cost rollups and the governance posture.
-  const loadScoped = useCallback((d: number, p: ProviderScope) => {
+  // Day/cloud/account-scoped fetches — re-pulled when the range, cloud or account
+  // filter changes so every scoped panel (cost KPI, cost drivers, posture, trend)
+  // stays consistent. The trend endpoint is day + account scoped (#113/M16); the
+  // provider and account filters apply to the cost rollups and governance posture.
+  const loadScoped = useCallback((d: number, p: ProviderScope, sub: string) => {
     setCost(LOADING);
     setPosture(LOADING);
     setTrend(LOADING);
-    const providerQs = p === "all" ? "" : `?provider=${p}`;
-    load<CostSummary>(`/api/costs/summary${costScopeQuery(d, p)}`).then(setCost);
-    load<Posture>(`/api/governance/posture${providerQs}`).then(setPosture);
-    getCostTrend(d)
+    const postureQs = new URLSearchParams();
+    if (p !== "all") postureQs.set("provider", p);
+    if (sub && sub !== "all") postureQs.set("subscription_id", sub);
+    const pq = postureQs.toString();
+    load<CostSummary>(`/api/costs/summary${costScopeQuery(d, p, sub)}`).then(setCost);
+    load<Posture>(`/api/governance/posture${pq ? `?${pq}` : ""}`).then(setPosture);
+    getCostTrend(d, sub)
       .then((data) => setTrend({ state: "ok", data }))
       .catch((e) => setTrend({ state: "error", message: e instanceof Error ? e.message : String(e) }));
   }, []);
 
   // User-initiated "reload everything" (button / `r` / retry).
   const refreshAll = useCallback(() => {
-    refresh();
-    loadScoped(days, provider);
-  }, [refresh, loadScoped, days, provider]);
+    refresh(subscription);
+    loadScoped(days, provider, subscription);
+  }, [refresh, loadScoped, days, provider, subscription]);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    refresh(subscription);
+  }, [refresh, subscription]);
 
-  // (Re)load the scoped panels on mount and whenever the range/cloud changes.
+  // (Re)load the scoped panels on mount and whenever the range/cloud/account changes.
   useEffect(() => {
-    loadScoped(days, provider);
-  }, [days, provider, loadScoped]);
+    loadScoped(days, provider, subscription);
+  }, [days, provider, subscription, loadScoped]);
 
-  // Restore scope (cloud + range) from the URL on mount so a reload or a shared
-  // link lands on the same filtered view (validated in parseScope). Setting a value
-  // equal to the current default is a no-op, so the plain `/` case doesn't refetch.
+  // Restore scope (cloud + range + account) from the URL on mount so a reload or a
+  // shared link lands on the same filtered view (validated in parseScope). Setting a
+  // value equal to the current default is a no-op, so the plain `/` case doesn't refetch.
   useEffect(() => {
     const s = parseScope(window.location.search);
     setDays(s.days);
     setProvider(s.provider);
-  }, []);
+    if (s.subscription !== "all") setSubscription(s.subscription);
+  }, [setSubscription]);
 
   // Mirror the scope back into the URL as a shareable, bookmarkable query string —
   // `replaceState` keeps it out of the history stack. The first run is skipped so an
@@ -361,8 +372,12 @@ export default function Overview() {
       scopeSynced.current = true;
       return;
     }
-    window.history.replaceState(null, "", scopeToQuery(days, provider) || window.location.pathname);
-  }, [days, provider]);
+    window.history.replaceState(
+      null,
+      "",
+      scopeToQuery(days, provider, subscription) || window.location.pathname,
+    );
+  }, [days, provider, subscription]);
 
   // `r` re-pulls the page — the power-user path that avoids a full reload. Ignored
   // while typing in a field or when a modifier is held (leaves browser shortcuts alone).
