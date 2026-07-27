@@ -19,7 +19,9 @@ export type IconName =
   | "events" | "assets" | "subscriptions" | "accountGroups" | "notifications"
   | "audit" | "chevronLeft" | "close" | "menu"
   // Non-nav glyphs the migrated components need:
-  | "refresh" | "kebab";
+  | "refresh" | "kebab"
+  // Theme-toggle glyphs (M15.6): one per preference (system | light | dark).
+  | "themeSystem" | "themeLight" | "themeDark";
 
 /**
  * Icon bodies (the SVG children only — the `<svg>` wrapper is supplied by `Icon`).
@@ -165,6 +167,22 @@ export const ICONS: Record<IconName, ReactNode> = {
       <circle cx="12" cy="19" r="1.7" />
     </>
   ),
+  // Theme = system: a monitor (follow the OS setting).
+  themeSystem: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>
+  ),
+  // Theme = light: a sun.
+  themeLight: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
+    </>
+  ),
+  // Theme = dark: a crescent moon.
+  themeDark: <path d="M20 14.5A8 8 0 019.5 4 7 7 0 1020 14.5z" />,
 };
 
 export interface IconProps {

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import Brand from "./Brand";
 import Icon, { type IconName } from "./Icon";
+import ThemeToggle from "./ThemeToggle";
 
 /** Hamburger glyph reused by the mobile top bar in AppShell. */
 export function MenuIcon() {
@@ -130,6 +131,7 @@ export default function Sidebar({ collapsed, onToggleCollapse, onCloseMobile }: 
       </nav>
 
       <div className="sidebar-foot">
+        <ThemeToggle />
         <button
           className="collapse-btn"
           onClick={onToggleCollapse}

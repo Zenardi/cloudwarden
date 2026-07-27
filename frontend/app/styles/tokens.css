@@ -99,4 +99,68 @@
   --z-scrim: 190;
   --z-drawer: 200;
   --z-menu: 210;
+
+  /* --- Native UI color scheme ---------------------------------------------
+     Tell the UA to render form controls, scrollbars and the canvas dark by
+     default so they match CloudWarden's dark surfaces (the light theme flips
+     this below). */
+  color-scheme: dark;
+
+  /* --- Light theme palette (M15.6), staged ---------------------------------
+     The light hexes live here ONCE; the two light entry points below only remap
+     the semantic tokens to these staging values (no hex duplication, no drift).
+     Every text/surface pair is WCAG-AA verified — see the M15.6 contrast table
+     in docs/frontend-design-system.md. Hue identity is preserved from the dark
+     palette (blue accent, green/amber/red states), just re-valued for a light
+     background. */
+  --light-bg: #f5f7fb;
+  --light-panel: #ffffff;
+  --light-panel2: #eef2f9;
+  --light-border: #d3dbea;
+  --light-text: #16203a;
+  --light-muted: #55617d; /* ≥5.5:1 on every surface */
+  --light-accent: #2159c9; /* links/focus/primary fill — ≥5.6:1, white text ≥6.2:1 */
+  --light-green: #0f7a3e; /* ≥4.8:1 on panel2 */
+  --light-amber: #8a5a12; /* ≥5.2:1 on panel2 */
+  --light-red: #c62f37; /* ≥4.8:1 on panel2 (mirrors the dark theme's panel2 care) */
+  --light-text-strong: #0b1020;
+  --light-scrim: rgba(15, 20, 32, .35);
+}
+
+/* Light theme entry points. `data-theme` is stamped on <html> by the pre-paint
+   script in app/layout.tsx (and app/lib/theme.ts): an explicit `light` choice
+   paints via the attribute selector; `system` defers to the OS via the media
+   query, so an OS change repaints with zero JS and zero flash. Dark is the
+   default :root above and needs no override. */
+:root[data-theme="light"] {
+  --bg: var(--light-bg);
+  --panel: var(--light-panel);
+  --panel2: var(--light-panel2);
+  --border: var(--light-border);
+  --text: var(--light-text);
+  --muted: var(--light-muted);
+  --accent: var(--light-accent);
+  --green: var(--light-green);
+  --amber: var(--light-amber);
+  --red: var(--light-red);
+  --text-strong: var(--light-text-strong);
+  --scrim: var(--light-scrim);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg: var(--light-bg);
+    --panel: var(--light-panel);
+    --panel2: var(--light-panel2);
+    --border: var(--light-border);
+    --text: var(--light-text);
+    --muted: var(--light-muted);
+    --accent: var(--light-accent);
+    --green: var(--light-green);
+    --amber: var(--light-amber);
+    --red: var(--light-red);
+    --text-strong: var(--light-text-strong);
+    --scrim: var(--light-scrim);
+    color-scheme: light;
+  }
 }
