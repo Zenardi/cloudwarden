@@ -69,7 +69,8 @@ to see it work.
 > every screen, multi-cloud onboarding, policies, dashboards and the API.
 > Building UI? See the **[frontend design system](docs/frontend-design-system.md)**
 > (colour, type, spacing, radius, elevation & motion tokens) and the
-> **[brand guidelines](docs/brand-guidelines.md)** (logo, wordmark & usage).
+> **[brand guidelines](docs/brand-guidelines.md)** (logo, wordmark, favicon,
+> app icons & social card usage).
 
 ## Status
 
