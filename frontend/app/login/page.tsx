@@ -30,7 +30,11 @@ export default function LoginPage() {
       <button onClick={signIn} disabled={busy}>
         {busy ? "Redirecting…" : "Sign in with SSO"}
       </button>
-      {error ? <p style={{ color: "crimson" }}>{error}</p> : null}
+      {error ? (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -16,6 +16,10 @@
   --text: #e6ecff;
   --muted: #9aa7c7;
   --accent: #4f8cff;
+  /* Filled-button accent (M15.7). A darker blue so white button labels clear
+     WCAG AA (4.95:1); --accent itself stays light for links/focus rings on the
+     dark surfaces, where white-on-#4f8cff would be only 3.2:1. */
+  --accent-strong: #356bd8;
   --green: #3fb968;
   --amber: #e0a44a;
   /* Lightened from #e2585a so red state text clears WCAG AA (≥4.5:1) on the
@@ -140,6 +144,8 @@
   --text: var(--light-text);
   --muted: var(--light-muted);
   --accent: var(--light-accent);
+  /* Light accent is already dark enough for white button labels (6.3:1). */
+  --accent-strong: var(--light-accent);
   --green: var(--light-green);
   --amber: var(--light-amber);
   --red: var(--light-red);
@@ -156,6 +162,7 @@
     --text: var(--light-text);
     --muted: var(--light-muted);
     --accent: var(--light-accent);
+    --accent-strong: var(--light-accent);
     --green: var(--light-green);
     --amber: var(--light-amber);
     --red: var(--light-red);

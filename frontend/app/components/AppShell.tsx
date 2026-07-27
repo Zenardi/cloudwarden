@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import AuthGate from "./AuthGate";
 import Brand from "./Brand";
@@ -22,6 +22,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  // True while the drawer has been opened, so we only pull focus back to the
+  // hamburger on a real close (never on first mount).
+  const drawerWasOpen = useRef(false);
 
   // Restore the collapse preference after mount (avoids SSR hydration mismatch).
   useEffect(() => {
@@ -55,6 +60,53 @@ export default function AppShell({ children }: { children: ReactNode }) {
     };
   }, [mobileOpen]);
 
+  // Trap keyboard focus inside the open drawer and close it on Escape — a modal
+  // dialog must not leak focus to the (inert) page behind it (WCAG 2.4.3/2.1.2).
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const drawer = shellRef.current?.querySelector<HTMLElement>(".sidebar");
+    if (!drawer) return;
+    const focusable = () =>
+      Array.from(
+        drawer.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+    // Land focus on the close affordance so the keyboard starts inside the drawer.
+    (drawer.querySelector<HTMLElement>(".drawer-close") ?? focusable()[0])?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const els = focusable();
+      if (els.length === 0) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
+  // Restore focus to the hamburger when the drawer closes, so keyboard/AT users
+  // return to where they were rather than the top of the document.
+  useEffect(() => {
+    if (mobileOpen) {
+      drawerWasOpen.current = true;
+    } else if (drawerWasOpen.current) {
+      drawerWasOpen.current = false;
+      hamburgerRef.current?.focus();
+    }
+  }, [mobileOpen]);
+
   if (noChrome) {
     return (
       <div className="app-shell" data-nochrome="true">
@@ -70,11 +122,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div
       className="app-shell"
+      ref={shellRef}
       data-collapsed={collapsed ? "true" : "false"}
       data-mobile-open={mobileOpen ? "true" : "false"}
     >
       <div className="mobile-bar">
         <button
+          ref={hamburgerRef}
           className="hamburger"
           aria-label="Open navigation"
           aria-expanded={mobileOpen}

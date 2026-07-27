@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import Icon from "./Icon";
 
@@ -88,10 +89,31 @@ export function RowActionsMenu({
     }
   }, [open, pos]);
 
+  // Arrow-key roving between items (WAI-ARIA menu pattern) — Up/Down wrap, Home/
+  // End jump to the ends. Escape/outside-click are handled by the effect above.
+  const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const btns = Array.from(
+      menuRef.current?.querySelectorAll<HTMLButtonElement>(
+        'button[role="menuitem"]:not([disabled])',
+      ) ?? [],
+    );
+    if (btns.length === 0) return;
+    const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+    let next: number;
+    if (e.key === "ArrowDown") next = idx < 0 ? 0 : (idx + 1) % btns.length;
+    else if (e.key === "ArrowUp") next = idx <= 0 ? btns.length - 1 : idx - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = btns.length - 1;
+    else return;
+    e.preventDefault();
+    btns[next]?.focus();
+  };
+
   return (
     <>
       <button
         ref={btnRef}
+        type="button"
         className="kebab-btn"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -106,11 +128,13 @@ export function RowActionsMenu({
           className="menu"
           role="menu"
           aria-label={label}
+          onKeyDown={onMenuKey}
           style={{ left: pos.left, top: pos.top, bottom: pos.bottom }}
         >
           {items.map((it, i) => (
             <button
               key={i}
+              type="button"
               role="menuitem"
               className={it.danger ? "danger" : undefined}
               disabled={it.disabled}

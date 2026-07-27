@@ -23,6 +23,7 @@ export default defineConfig({
         "app/lib/og.tsx",
         "app/lib/siteMetadata.ts",
         "app/lib/theme.ts",
+        "app/lib/a11y.ts",
         "app/manifest.ts",
         "app/components/Brand.tsx",
         "app/components/Icon.tsx",
