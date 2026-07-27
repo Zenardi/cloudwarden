@@ -78,6 +78,45 @@ CloudWarden is the **warden** of your clouds: calm, precise, and on your side. C
 plain and operator-first — it states cost and posture, explains its reasoning, and never
 hypes. The mark says the same thing without words: a shield doing quiet, dependable work.
 
+## Icons, favicon & social card (M15.3)
+
+The mark is the app's whole icon surface. Everything below is **derived from the
+same shield/cloud geometry** — never a separate drawing:
+
+| Asset | Path | Use |
+| ----- | ---- | --- |
+| SVG favicon | `frontend/public/icon.svg` | Modern browser tab (scales crisply) |
+| Legacy favicon | `frontend/public/favicon.ico` | 16/32/48 fallback for old browsers |
+| Apple touch icon | `frontend/public/apple-icon.png` | 180 px, iOS home screen (iOS rounds it) |
+| PWA icons | `frontend/public/icons/icon-{192,512}.png` | Installed-app icon |
+| PWA maskable | `frontend/public/icons/maskable-512.png` | Android/desktop adaptive icon (extra safe-zone padding) |
+| Web manifest | `app/manifest.ts` → `/manifest.webmanifest` | Installability + brand chrome colours |
+| Social card | `app/opengraph-image.tsx` (`next/og`) | 1200×630 OpenGraph/Twitter preview |
+
+Conventions:
+
+- **Icon composition** — an **accent shield with the cloud knocked out in the
+  background colour** on a `--bg` rounded square. The plain icons round the
+  corners; the **maskable** icon leaves the square full-bleed with ~25 % padding
+  so the platform's own mask never clips the shield.
+- **Social card** — the accent mark + white wordmark on `--bg`, with the tagline
+  below. It reuses the *outline* wordmark path, so the card renders identically
+  everywhere and needs **no font**.
+- **Colours** — manifest, `<head>` metadata and the OG image run where CSS
+  variables can't resolve, so they read concrete hexes from
+  [`app/lib/brand.ts`](../frontend/app/lib/brand.ts) that **mirror the M15.1
+  tokens**. Change a brand colour in `tokens.css`? Update `brand.ts` too.
+
+### Regenerating the icons
+
+The raster icons are generated from the mark geometry with `frontend`'s `sharp`
+(no committed source image). Build an SVG per size — the accent `SHIELD_PATH`
+plus the cloud discs/base painted in `--bg` — and rasterise: plain icons use a
+rounded `--bg` square with ~2-unit padding; the maskable icon uses ~6-unit
+padding and no rounding; `favicon.ico` wraps 16/32/48 PNG frames. Re-run only
+when the mark geometry in [`brandArt.ts`](../frontend/app/components/brandArt.ts)
+changes.
+
 ## Regenerating the wordmark
 
 The wordmark outlines in `brandArt.ts` (and `public/brand/wordmark.svg`) are generated from

@@ -13,6 +13,21 @@ All notable changes to this project are documented here. Format loosely follows
   verified green.
 
 ### Added
+- **Favicon, app icons, PWA manifest & social metadata (M15.3).** The app shipped
+  with **no favicon or social preview** — browser tabs showed a blank globe and
+  shared links rendered as bare text. This derives a full icon + metadata set from
+  the M15.2 mark: an **SVG favicon** (`public/icon.svg`), a legacy
+  **`favicon.ico`** (16/32/48), an **`apple-icon.png`** (180), and PWA
+  **192 / 512 / maskable-512** PNGs, plus a **`app/manifest.ts`** web-app manifest
+  (installable, `standalone`, brand-coloured) served at `/manifest.webmanifest`.
+  A **`app/opengraph-image.tsx`** (`next/og`) renders a 1200×630 social card — the
+  accent shield + "CloudWarden" wordmark on the brand background — and
+  `layout.tsx` metadata gains `metadataBase` (safe localhost default),
+  `applicationName`, `icons`, `openGraph`, `twitter`, `manifest`, and a `viewport`
+  `themeColor`. Concrete brand hexes (mirroring the M15.1 tokens) live in
+  `app/lib/brand.ts`. Built strict-TDD (`manifest` / `layout` / `opengraph-image`
+  specs first); new modules at **100 % coverage**; frontend-only, `next build`
+  green (OG card prerenders to a valid PNG).
 - **Brand identity — logo & wordmark (#169, M15.2).** CloudWarden had **no logo** —
   the brand mark was a raw `🛡️` emoji (renders per-OS, can't recolour, reads as a
   placeholder). This adds a **real SVG identity**: a geometric shield with a cloud

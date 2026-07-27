@@ -128,3 +128,22 @@ font and renders identically everywhere — no raster, no emoji, no `<text>`. Be
 everything is `currentColor` it themes for free (M15.6): in-app the mark is tinted
 `--accent` and the wordmark `--text-strong`. This replaced the `🛡️` emoji in the sidebar
 and mobile bar. Full usage, clear space, misuse and voice: [docs/brand-guidelines.md](docs/brand-guidelines.md).
+
+## Icons, manifest & social metadata (M15.3)
+
+The M15.2 mark becomes the app's whole icon + share surface. From the same
+shield/cloud geometry we ship an **SVG favicon** (`public/icon.svg`), a legacy
+**`favicon.ico`** (16/32/48), an **`apple-icon.png`** (180) and PWA
+**192 / 512 / maskable-512** PNGs — the maskable one carries extra safe-zone
+padding so Android/desktop can round it without clipping. `app/manifest.ts`
+emits a `standalone`, brand-coloured **web-app manifest** at
+`/manifest.webmanifest`, and `app/opengraph-image.tsx` uses **`next/og`** to
+render a 1200×630 social card (accent shield + wordmark on `--bg`) — drawn from
+the *same* outline paths as `<Brand>`, so the card needs no font. Because
+manifest/OG/`<head>` run where CSS custom properties can't resolve, the concrete
+brand hexes (mirroring the M15.1 tokens) are centralised in `app/lib/brand.ts`;
+the metadata + `viewport` (`themeColor`) live in `app/lib/siteMetadata.ts` so
+they stay unit-testable. `metadataBase` reads `NEXT_PUBLIC_SITE_URL` and falls
+back to localhost so relative OG/icon URLs always resolve. Regenerate the raster
+icons with `frontend`'s `sharp` from the mark geometry (see the M15.3 section of
+[docs/brand-guidelines.md](docs/brand-guidelines.md)).

@@ -1,12 +1,12 @@
 import "./globals.css";
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import AppShell from "./components/AppShell";
+import { siteMetadata, siteViewport } from "./lib/siteMetadata";
 
-export const metadata: Metadata = {
-  title: "CloudWarden",
-  description: "Multi-cloud governance-as-code & FinOps: policy posture, cost analysis, right-sizing recommendations, and guarded remediation.",
-};
+// Site-wide <head> metadata + viewport (M15.3) live in ./lib/siteMetadata so
+// they can be unit-tested in isolation. Next 15 reads these named exports.
+export const metadata = siteMetadata;
+export const viewport = siteViewport;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
