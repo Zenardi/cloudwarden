@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import Brand from "./Brand";
+
 type IconName =
   | "overview" | "costs" | "recommendations" | "budgets" | "kubernetes" | "policies" | "collections"
   | "bindings" | "compliance" | "waivers" | "guardrails" | "iamRisk" | "remediation" | "runs" | "executions"
@@ -243,10 +245,9 @@ export default function Sidebar({ collapsed, onToggleCollapse, onCloseMobile }: 
     <aside className="sidebar">
       <div className="sidebar-head">
         <Link href="/" className="sidebar-brand" onClick={onCloseMobile}>
-          <span className="brand-mark" aria-hidden>
-            🛡️
-          </span>
-          <span className="brand-name">CloudWarden</span>
+          {/* Lockup carries the single "CloudWarden" name; the collapsed rail hides
+              the wordmark (.brand-name) via CSS, leaving the mark to label the link. */}
+          <Brand variant="lockup" />
         </Link>
         <button className="drawer-close" aria-label="Close navigation" onClick={onCloseMobile}>
           <Icon name="close" />

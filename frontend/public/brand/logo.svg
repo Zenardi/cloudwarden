@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="CloudWarden">
+  <title>CloudWarden</title>
+  <defs>
+    <mask id="cw-cloud">
+      <rect width="24" height="24" fill="#fff"/>
+      <g fill="#000"><circle cx="9.4" cy="11.6" r="2.15"/><circle cx="12.1" cy="9.7" r="2.9"/><circle cx="14.9" cy="11.2" r="2.3"/><rect x="9.2" y="11.4" width="5.9" height="2.7"/></g>
+    </mask>
+  </defs>
+  <path d="M12 2.2 L19.6 5 C20.2 5.2 20.6 5.8 20.6 6.4 V12.2 C20.6 16.9 17.4 20.8 12.5 22.8 C12.2 22.93 11.8 22.93 11.5 22.8 C6.6 20.8 3.4 16.9 3.4 12.2 V6.4 C3.4 5.8 3.8 5.2 4.4 5 Z" mask="url(#cw-cloud)"/>
+</svg>

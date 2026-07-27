@@ -19,6 +19,7 @@ export default defineConfig({
         "app/lib/savings.ts",
         "app/lib/scope.ts",
         "app/lib/roving.ts",
+        "app/components/Brand.tsx",
         "app/components/Sparkline.tsx",
         "app/components/CostTrend.tsx",
         "app/components/RangeControl.tsx",
