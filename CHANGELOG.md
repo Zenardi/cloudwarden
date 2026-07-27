@@ -13,6 +13,20 @@ All notable changes to this project are documented here. Format loosely follows
   verified green.
 
 ### Added
+- **Brand identity — logo & wordmark (#169, M15.2).** CloudWarden had **no logo** —
+  the brand mark was a raw `🛡️` emoji (renders per-OS, can't recolour, reads as a
+  placeholder). This adds a **real SVG identity**: a geometric shield with a cloud
+  knocked out of it ("Cloud" + "Warden") plus a **"CloudWarden" wordmark** (Inter,
+  OFL, flattened to outline paths — no `<text>`, no installed-font dependency),
+  wrapped in one reusable **`<Brand>`** component
+  (`frontend/app/components/Brand.tsx`) with `mark` / `wordmark` / `lockup` variants.
+  Everything is pure **`currentColor`** SVG — no raster, no emoji — so it themes for
+  free (M15.6) and is favicon-ready (M15.3). The lockup exposes a single accessible
+  name and drops to **mark-only when the sidebar collapses**; `decorative` takes it
+  off the a11y tree. Replaces the emoji in the sidebar (`Nav.tsx`) and mobile bar
+  (`AppShell.tsx`); ships standalone `public/brand/logo.svg` + `wordmark.svg` and
+  **[docs/brand-guidelines.md](docs/brand-guidelines.md)**. Built strict-TDD;
+  `Brand.tsx` at **100 % coverage**; frontend-only, `next build` green.
 - **Frontend design-system foundation — tokens (#168, M15.1).** The Next.js UI's
   visual language is now a formal token layer and single source of truth:
   `frontend/app/styles/tokens.css` (runtime CSS custom properties, imported first

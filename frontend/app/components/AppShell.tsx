@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import AuthGate from "./AuthGate";
+import Brand from "./Brand";
 import Sidebar, { MenuIcon } from "./Nav";
 
 const COLLAPSE_KEY = "cw.sidebar.collapsed";
@@ -82,7 +83,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <MenuIcon />
         </button>
         <span className="mobile-brand">
-          <span aria-hidden>🛡️</span> CloudWarden
+          <Brand variant="lockup" size={20} />
         </span>
       </div>
 

@@ -112,3 +112,19 @@ radius, elevation/shadow, motion (duration + easing) and semantic z-index. M15.1
 was a **1:1 lift** of pre-existing hard-coded values — zero visual change — laying
 the foundation for brand, component primitives, and light/dark theming (M15.6).
 Full reference: [docs/frontend-design-system.md](docs/frontend-design-system.md).
+
+## Brand identity (M15.2)
+
+CloudWarden's mark is a **cloud knocked out of a shield** ("Cloud" + "Warden"), paired
+with a **"CloudWarden" wordmark**. Both are pure `currentColor` SVG wrapped in one
+`<Brand>` component (`frontend/app/components/Brand.tsx`, geometry in `brandArt.ts`):
+`variant` selects `mark` | `wordmark` | `lockup` (default, and the fallback for any
+unknown variant). The lockup exposes a **single** accessible name "CloudWarden" — the
+inner mark and wordmark are `aria-hidden` — so a collapsed rail (wordmark hidden by the
+existing `.brand-name` rule) stays labelled by the mark alone, and `decorative` takes the
+whole thing off the a11y tree. The mark is drawn on the 24px icon grid (favicon-ready,
+M15.3); the wordmark is **Inter (OFL) flattened to outline paths** so it needs no installed
+font and renders identically everywhere — no raster, no emoji, no `<text>`. Because
+everything is `currentColor` it themes for free (M15.6): in-app the mark is tinted
+`--accent` and the wordmark `--text-strong`. This replaced the `🛡️` emoji in the sidebar
+and mobile bar. Full usage, clear space, misuse and voice: [docs/brand-guidelines.md](docs/brand-guidelines.md).
