@@ -13,6 +13,20 @@ All notable changes to this project are documented here. Format loosely follows
   verified green.
 
 ### Added
+- **Reusable icon system — `Icon` component & registry (#171, M15.4).** Line icons
+  were **inline SVG path literals duplicated across components** — a `PATHS` record
+  and private `Icon` in `Nav.tsx`, the refresh spinner in `page.tsx`, the kebab in
+  `RowActionsMenu.tsx` — so the shared style (24px grid, `1.75` stroke,
+  `currentColor`, round caps) drifted and none of it was tested. This extracts one
+  **`Icon` component + typed `ICONS` registry**
+  (`frontend/app/components/Icon.tsx`) as the single source of truth: `aria-hidden`
+  by default, an opt-in accessible `title` (`role="img"` + `<title>`), and `size` /
+  `strokeWidth` / `filled` knobs. `Nav.tsx` (keeping its `MenuIcon` export), the
+  Overview refresh spinner and the row-actions kebab now all consume it. Icon
+  bodies were lifted **verbatim**, so the rendered nav markup is **byte-stable** (a
+  visual no-op) — locked by a test that pins the full attribute set. Built
+  strict-TDD (spec first); `Icon.tsx` at **100 % coverage**; frontend-only, `next
+  build` green. Docs: [`docs/frontend-icons.md`](docs/frontend-icons.md).
 - **Favicon, app icons, PWA manifest & social metadata (M15.3).** The app shipped
   with **no favicon or social preview** — browser tabs showed a blank globe and
   shared links rendered as bare text. This derives a full icon + metadata set from
