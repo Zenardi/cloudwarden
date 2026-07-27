@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { apiGet, apiPost, money, shortId } from "../lib/api";
+import { apiGet, apiPost, money, shortId, withSubscription } from "../lib/api";
 import type { CommitmentData, Recommendation } from "../lib/api";
 import { resourceTypeFromId } from "../lib/format";
+import { useSubscriptionScope } from "../lib/subscriptionScope";
 import { Badge, Button } from "../components/ui";
 
 export default function Recommendations() {
@@ -12,10 +13,13 @@ export default function Recommendations() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState<number | null>(null);
   const [msg, setMsg] = useState<string>("");
+  // Global per-account scope (M16): recommendations re-pull for the selected account
+  // (via the run→subscription join server-side). Commitment coverage stays tenant-wide.
+  const { subscription } = useSubscriptionScope();
 
   const load = useCallback(async () => {
     try {
-      setRecs(await apiGet<Recommendation[]>("/api/recommendations"));
+      setRecs(await apiGet<Recommendation[]>(withSubscription("/api/recommendations", subscription)));
     } catch (e) {
       setErr(String(e));
     }
@@ -26,7 +30,7 @@ export default function Recommendations() {
     } catch {
       setCommit(null);
     }
-  }, []);
+  }, [subscription]);
 
   useEffect(() => {
     load();

@@ -51,6 +51,7 @@ export const apiDelete = <T = any>(path: string): Promise<T> => request<T>("DELE
 export interface Subscription {
   subscription_id: string;
   display_name: string;
+  provider: string; // owning cloud: azure | aws | gcp (M12.1 multi-cloud)
   environment?: string | null; // Development | QA | Prod | Sandbox | null (unclassified)
   tenant_id?: string | null;
   client_id?: string | null;
@@ -312,9 +313,10 @@ export interface CostTrend {
   series: CostTrendPoint[];
 }
 
-/** Fetch the cost trend for the last `days` days (clamped 1–365 server-side). */
-export const getCostTrend = (days = 30): Promise<CostTrend> =>
-  apiGet<CostTrend>(`/api/costs/trend?days=${days}`);
+/** Fetch the cost trend for the last `days` days (clamped 1–365 server-side),
+ *  optionally scoped to one account (M16). */
+export const getCostTrend = (days = 30, subscriptionId?: string): Promise<CostTrend> =>
+  apiGet<CostTrend>(withSubscription(`/api/costs/trend?days=${days}`, subscriptionId));
 
 // --- Cost anomaly detection (M14.3) ------------------------------------------
 export type AnomalySeverity = "low" | "medium" | "high" | "critical";
@@ -480,12 +482,26 @@ export function rebaselineDrift(resourceId: string): Promise<unknown> {
 /**
  * Query string for the day/cloud-scoped cost endpoints (`/api/costs/summary`,
  * `by-type`, `by-region` — #116). Always sends `days`; omits `provider` for the
- * "all clouds" scope. Values go through URLSearchParams (encoded, injection-safe).
+ * "all clouds" scope and `subscription_id` for the "all accounts" scope (M16), so
+ * the aggregate request is byte-for-byte the pre-M16 one. Values go through
+ * URLSearchParams (encoded, injection-safe).
  */
-export function costScopeQuery(days: number, provider: string): string {
+export function costScopeQuery(days: number, provider: string, subscriptionId?: string): string {
   const qs = new URLSearchParams({ days: String(days) });
   if (provider && provider !== "all") qs.set("provider", provider);
+  if (subscriptionId && subscriptionId !== "all") qs.set("subscription_id", subscriptionId);
   return `?${qs.toString()}`;
+}
+
+/**
+ * Append the global per-account scope (M16) to a path, respecting any existing
+ * query string. "all"/empty is the aggregate view, so the param is omitted — the
+ * request is then identical to the pre-M16 one (no breaking change).
+ */
+export function withSubscription(path: string, subscriptionId?: string): string {
+  if (!subscriptionId || subscriptionId === "all") return path;
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}subscription_id=${encodeURIComponent(subscriptionId)}`;
 }
 
 export function money(v: number | null | undefined, currency = "USD"): string {
@@ -739,11 +755,18 @@ export interface MatchedResource {
 
 /**
  * Governance compliance posture — the policy list + non-compliant counts (M9.1),
- * optionally scoped to one cloud (M12.4). `provider` empty/"all" spans every cloud.
+ * optionally scoped to one cloud (M12.4) and/or one account (M16). `provider`
+ * empty/"all" spans every cloud; `subscriptionId` empty/"all" spans every account.
  */
-export const getGovernancePosture = (provider?: string): Promise<Posture> => {
-  const qs = provider && provider !== "all" ? `?provider=${encodeURIComponent(provider)}` : "";
-  return apiGet<Posture>(`/api/governance/posture${qs}`);
+export const getGovernancePosture = (
+  provider?: string,
+  subscriptionId?: string,
+): Promise<Posture> => {
+  const qs = new URLSearchParams();
+  if (provider && provider !== "all") qs.set("provider", provider);
+  if (subscriptionId && subscriptionId !== "all") qs.set("subscription_id", subscriptionId);
+  const s = qs.toString();
+  return apiGet<Posture>(`/api/governance/posture${s ? `?${s}` : ""}`);
 };
 
 // --------------------------------------------------------------------------- //

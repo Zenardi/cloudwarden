@@ -17,6 +17,7 @@ import {
   PROVIDERS,
   shortId,
 } from "../lib/api";
+import { useSubscriptionScope } from "../lib/subscriptionScope";
 
 function ts(value?: string | null): string {
   if (!value) return "—";
@@ -47,6 +48,9 @@ export default function Compliance() {
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(true);
   const [drilling, setDrilling] = useState(false);
+  // Global per-account scope (M16) — posture re-scopes to the selected account,
+  // composing with the local cloud filter below.
+  const { subscription } = useSubscriptionScope();
 
   useEffect(() => {
     getFrameworks()
@@ -71,7 +75,7 @@ export default function Compliance() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const posture = await getGovernancePosture(provider);
+      const posture = await getGovernancePosture(provider, subscription);
       // Non-compliant first, then most-evaluated — the investigation worklist.
       const rows = [...posture.by_policy].sort(
         (a, b) => b.non_compliant - a.non_compliant || b.violations - a.violations,
@@ -84,7 +88,7 @@ export default function Compliance() {
     } finally {
       setLoading(false);
     }
-  }, [provider]);
+  }, [provider, subscription]);
 
   useEffect(() => {
     load();

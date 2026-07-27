@@ -169,51 +169,85 @@ def _cost_scope(days: int, provider: str) -> tuple[int, str | None]:
     return max(1, min(days, 365)), prov
 
 
+def _subscription_filter(subscription_id: str | None) -> str | None:
+    """Normalize the global per-account scope (M16). Empty / ``all`` / ``None`` →
+    ``None`` (every account, the aggregate default); any other value is the
+    account id to scope to. Mirrors ``_provider_filter`` so the two compose."""
+    if subscription_id is None:
+        return None
+    normalized = subscription_id.strip()
+    return None if normalized.lower() in ("", "all") else normalized
+
+
 @app.get("/api/costs/summary")
-def costs_summary(days: int = 30, provider: str = "all") -> dict[str, Any]:
+def costs_summary(
+    days: int = 30, provider: str = "all", subscription_id: str | None = None
+) -> dict[str, Any]:
     days, prov = _cost_scope(days, provider)
+    sub = _subscription_filter(subscription_id)
     with session_scope() as session:
         return {
-            "total": repo.total_cost(session, days=days, provider=prov),
-            "by_type": repo.cost_by_type(session, days=days, provider=prov),
-            "by_region": repo.cost_by_region(session, days=days, provider=prov),
+            "total": repo.total_cost(session, days=days, provider=prov, subscription_id=sub),
+            "by_type": repo.cost_by_type(session, days=days, provider=prov, subscription_id=sub),
+            "by_region": repo.cost_by_region(
+                session, days=days, provider=prov, subscription_id=sub
+            ),
         }
 
 
 @app.get("/api/costs/by-type")
-def costs_by_type(days: int = 30, provider: str = "all") -> list[dict[str, Any]]:
+def costs_by_type(
+    days: int = 30, provider: str = "all", subscription_id: str | None = None
+) -> list[dict[str, Any]]:
     days, prov = _cost_scope(days, provider)
     with session_scope() as session:
-        return repo.cost_by_type(session, days=days, provider=prov)
+        return repo.cost_by_type(
+            session, days=days, provider=prov, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 @app.get("/api/costs/by-region")
-def costs_by_region(days: int = 30, provider: str = "all") -> list[dict[str, Any]]:
+def costs_by_region(
+    days: int = 30, provider: str = "all", subscription_id: str | None = None
+) -> list[dict[str, Any]]:
     days, prov = _cost_scope(days, provider)
     with session_scope() as session:
-        return repo.cost_by_region(session, days=days, provider=prov)
+        return repo.cost_by_region(
+            session, days=days, provider=prov, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 @app.get("/api/costs/by-resource")
-def costs_by_resource(limit: int = 50) -> list[dict[str, Any]]:
+def costs_by_resource(limit: int = 50, subscription_id: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
-        return repo.cost_by_resource(session, limit=limit)
+        return repo.cost_by_resource(
+            session, limit=limit, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 @app.get("/api/costs/trend")
-def costs_trend(days: int = 30) -> dict[str, Any]:
+def costs_trend(days: int = 30, subscription_id: str | None = None) -> dict[str, Any]:
     days = max(1, min(days, 365))
     with session_scope() as session:
-        return repo.cost_trend(session, days=days)
+        return repo.cost_trend(
+            session, days=days, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 @app.get("/api/costs/monthly")
-def costs_monthly(months: int = 6, provider: str = "all") -> dict[str, Any]:
+def costs_monthly(
+    months: int = 6, provider: str = "all", subscription_id: str | None = None
+) -> dict[str, Any]:
     """Amortized spend bucketed by calendar month (for the Overview monthly chart)."""
     months = max(1, min(months, 24))
     prov = None if provider in ("", "all") else provider
     with session_scope() as session:
-        return repo.cost_monthly(session, months=months, provider=prov)
+        return repo.cost_monthly(
+            session,
+            months=months,
+            provider=prov,
+            subscription_id=_subscription_filter(subscription_id),
+        )
 
 
 _K8S_PROVIDERS = {"aws", "azure", "gcp"}
@@ -265,9 +299,11 @@ def k8s_collect(provider: str = "all") -> dict[str, int]:
 
 
 @app.get("/api/recommendations")
-def recommendations() -> list[dict[str, Any]]:
+def recommendations(subscription_id: str | None = None) -> list[dict[str, Any]]:
     with session_scope() as session:
-        return repo.latest_recommendations(session)
+        return repo.latest_recommendations(
+            session, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 class Decision(BaseModel):
@@ -1849,9 +1885,11 @@ def recent_events(
 
 
 @app.get("/api/summary")
-def latest_summary() -> dict[str, Any] | None:
+def latest_summary(subscription_id: str | None = None) -> dict[str, Any] | None:
     with session_scope() as session:
-        return repo.latest_ai_summary(session)
+        return repo.latest_ai_summary(
+            session, subscription_id=_subscription_filter(subscription_id)
+        )
 
 
 @app.get("/api/runs/latest")
@@ -1946,7 +1984,9 @@ def _provider_filter(provider: str | None) -> str | None:
 
 
 @app.get("/api/governance/posture")
-def governance_posture(provider: str | None = Query(None)) -> dict[str, Any]:
+def governance_posture(
+    provider: str | None = Query(None), subscription_id: str | None = Query(None)
+) -> dict[str, Any]:
     """Compliance posture (M9.1, M10.4, M12.4): compliant vs non-compliant counts grouped
     by policy, subscription, collection, CIS ``control_id`` and cloud ``provider``, from
     the latest execution per ``(policy, subscription)``.
@@ -1959,7 +1999,11 @@ def governance_posture(provider: str | None = Query(None)) -> dict[str, Any]:
     and the group lists empty — the empty state is data, never an error.
     """
     with session_scope() as session:
-        return repo.governance_posture(session, provider=_provider_filter(provider))
+        return repo.governance_posture(
+            session,
+            provider=_provider_filter(provider),
+            subscription_id=_subscription_filter(subscription_id),
+        )
 
 
 @app.get("/api/governance/execution-health")

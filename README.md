@@ -54,6 +54,11 @@ backbone:
   **resource / type / region**, generate **AI-assisted right-sizing and shutdown
   recommendations** from CPU / RAM / I/O metrics, and — once approved — **execute
   guarded remediation**.
+- **Per-account analysis scope** (M16): a global **account picker** in the sidebar
+  re-scopes cost, posture, recommendations and the AI summary to **one
+  subscription/account** across every page — or **"All accounts"** for the aggregate
+  view. The selection persists and, on the Overview, round-trips through the URL so a
+  filtered view is shareable.
 
 Governance, AssetDB **and cost collection** span **Azure, AWS and GCP** (tri-cloud
 cost parity, M14.11); utilization metrics, Advisor and the right-sizing rules stay
