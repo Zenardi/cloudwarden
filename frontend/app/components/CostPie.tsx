@@ -1,6 +1,8 @@
 "use client";
 
 import { money } from "../lib/api";
+import { COPY } from "../lib/copy";
+import { formatPct } from "../lib/format";
 
 export interface PieSlice {
   key: string;
@@ -8,16 +10,17 @@ export interface PieSlice {
   value: number;
 }
 
-// Categorical palette tuned for the dark surface — distinct hues; "Other" muted.
+// Categorical palette from the token layer (M15.8) — distinct hues that theme
+// with the app; the aggregate "Remaining" slice is the muted `--chart-other`.
 const PIE_COLORS = [
-  "#4f8cff", // accent blue
-  "#3fb968", // green
-  "#e0a44a", // amber
-  "#c17ee0", // purple
-  "#4bc8d2", // teal
-  "#e86b6d", // red
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
 ];
-const OTHER_COLOR = "#6b7a99";
+const OTHER_COLOR = "var(--chart-other)";
 
 /**
  * Hand-rolled donut (share-of-total) in the app's SVG/CSS chart style. Slices are
@@ -38,7 +41,7 @@ export function CostPie({
     .filter((s) => (s.value || 0) > 0)
     .sort((a, b) => b.value - a.value);
   const total = clean.reduce((s, r) => s + r.value, 0);
-  if (total <= 0) return <p className="panel-empty">No cost data to chart.</p>;
+  if (total <= 0) return <p className="panel-empty">{COPY.empty.chart}</p>;
 
   const top = clean.slice(0, max);
   const rest = clean.slice(max);
@@ -61,7 +64,7 @@ export function CostPie({
     return arc;
   });
 
-  const summary = arcs.map((a) => `${a.label} ${Math.round(a.pct)}%`).join(", ");
+  const summary = arcs.map((a) => `${a.label} ${formatPct(a.pct / 100)}`).join(", ");
 
   return (
     <div className="pie">
@@ -93,7 +96,7 @@ export function CostPie({
             <span className="pie-swatch" style={{ background: a.color }} aria-hidden="true" />
             <span className="pie-legend-label">{a.label}</span>
             <span className="pie-legend-val">
-              {money(a.value, currency)} · {a.pct < 1 ? "<1" : Math.round(a.pct)}%
+              {money(a.value, currency)} · {formatPct(a.pct / 100)}
             </span>
           </li>
         ))}

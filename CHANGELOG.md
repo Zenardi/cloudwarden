@@ -22,6 +22,25 @@ All notable changes to this project are documented here. Format loosely follows
   updated (README, getting-started, operating-the-stack, troubleshooting).
 
 ### Added
+- **Professional voice, microcopy & empty/error/loading polish (#175, M15.8).**
+  Copy across the app was functional but inconsistent and unbranded — mixed
+  terminology, terse machine errors (raw `String(e)`), ad-hoc empty states, and a
+  chrome-less `/login`. This establishes a documented **brand voice**
+  (`docs/brand-voice.md` — principles + a terminology glossary; "sign in", never
+  "log in") and a centralized microcopy module `app/lib/copy.ts` (`COPY` typed
+  tree + a `copy()` accessor that returns a safe non-empty fallback, never
+  `undefined`). The **login screen is now branded** with the M15.2 `Brand` lockup,
+  a welcoming heading, and a **human, actionable error banner with a retry**
+  (`.err.banner`) in place of the raw exception. A light **data-viz consistency
+  pass** moves chart slice colors onto a categorical **token palette**
+  (`--chart-1…6`, `--chart-other`, themed for light/dark) so no hex lives in a
+  chart component, and shares one **`formatPct()`** helper (`app/lib/format.ts`)
+  for every share-of-total (a positive sub-1% slice reads `<1%`, not `0%`).
+  Overview/chart empty + error strings now come from `copy.ts`. TDD: the six
+  named cases (no-empty-strings, sign-in terminology, branded login, actionable
+  error from copy, empty state from copy, missing-key fallback) were written
+  first; `copy.ts`/`format.ts` hit 100% coverage. Frontend-only; `next build`
+  green.
 - **Accessibility & WCAG 2.2 AA audit + remediation (#174, M15.7).** The frontend
   had good a11y instincts (`.sr-only`, `:focus-visible`, reduced-motion guards,
   `aria-current`, a roving-tabindex helper) but **no systematic WCAG conformance

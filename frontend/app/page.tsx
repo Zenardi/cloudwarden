@@ -14,6 +14,7 @@ import {
 } from "./lib/api";
 import type { AISummary, CostTrend as CostTrendData, Posture, Recommendation } from "./lib/api";
 import type { Loadable } from "./lib/loadable";
+import { COPY } from "./lib/copy";
 import { deriveSavings } from "./lib/savings";
 import { prettyType, resourceTypeFromId } from "./lib/format";
 import { DEFAULT_DAYS, DEFAULT_PROVIDER, parseScope, scopeToQuery } from "./lib/scope";
@@ -266,7 +267,11 @@ function PanelBody<T>({
     );
   }
   if (loadable.state === "error") {
-    return <div className="panel-empty">Couldn’t load — {loadable.message}</div>;
+    return (
+      <div className="panel-empty">
+        {COPY.error.load} — {loadable.message}
+      </div>
+    );
   }
   if (isEmpty(loadable.data)) {
     return <div className="panel-empty">{empty}</div>;
@@ -636,7 +641,7 @@ export default function Overview() {
             <PanelBody
               loadable={cost}
               isEmpty={(d) => !Array.isArray(d.by_type) || d.by_type.length === 0}
-              empty="No cost data yet."
+              empty={COPY.empty.cost}
             >
               {(d) => {
                 const total =
@@ -744,7 +749,7 @@ export default function Overview() {
         <ExecutiveSummary summary={summary.data} />
       ) : (
         <div className="summary">
-          No summary yet. Trigger a run from the <Link href="/runs">Runs</Link> page to generate one.
+          {COPY.empty.summary} Trigger a run from the <Link href="/runs">Runs</Link> page to generate one.
         </div>
         )}
       </div>

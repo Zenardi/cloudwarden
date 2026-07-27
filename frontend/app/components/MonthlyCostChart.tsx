@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { apiGet, money } from "../lib/api";
+import { COPY } from "../lib/copy";
 import { nextRadioIndex } from "../lib/roving";
 
 const MONTH_OPTIONS = [3, 6, 12] as const;
@@ -102,16 +103,17 @@ export function MonthlyCostChart({ provider = "all" }: { provider?: string }) {
         </div>
       </div>
 
-      {err && <div className="err">{err}</div>}
+      {err && (
+        <div className="err">
+          {COPY.error.load} — {err}
+        </div>
+      )}
       {loading ? (
         // Reserve the rendered chart's full footprint so data arriving doesn't
         // shift the panels below it (CLS). Matches .mcc-chart height + top margin.
         <div className="mcc-chart-reserve skeleton-row" aria-hidden />
       ) : series.length === 0 ? (
-        <p className="muted mcc-chart-reserve mcc-empty">
-          No monthly data yet — collected cost history spans less than a month. More months
-          appear here as cost data accumulates over time.
-        </p>
+        <p className="muted mcc-chart-reserve mcc-empty">{COPY.empty.monthly}</p>
       ) : (
         <div className="mcc-chart" role="group" aria-label={`Monthly amortized cost, last ${months} months`}>
           {series.map((p) => {

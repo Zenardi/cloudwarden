@@ -276,6 +276,13 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .retry:hover { border-color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
 
+/* Branded sign-in card (M15.8) — centered lockup above a welcoming heading. */
+.login-card { max-width: 380px; margin: 8vh auto 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.login-brand { display: flex; justify-content: center; margin-bottom: var(--space-2); color: var(--text-strong); }
+.login-card h1 { margin: 0; text-align: center; }
+.login-card > p { margin: 0; text-align: center; color: var(--muted); }
+.login-card .err.banner { text-align: left; }
+
 /* Keyboard focus visibility for content links & buttons (a11y). */
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

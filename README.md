@@ -71,7 +71,9 @@ to see it work.
 > (colour, type, spacing, radius, elevation & motion tokens, plus **light/dark +
 > system theming**) and the
 > **[brand guidelines](docs/brand-guidelines.md)** (logo, wordmark, favicon,
-> app icons & social card usage).
+> app icons & social card usage) and the
+> **[brand voice & microcopy guide](docs/brand-voice.md)** (voice principles,
+> terminology glossary, and the centralized `copy.ts` string module).
 
 ## Status
 

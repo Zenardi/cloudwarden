@@ -1,4 +1,16 @@
-/** Shared display formatters for cloud resource types. */
+/** Shared display formatters for cloud resource types and numbers. */
+
+/**
+ * Format a 0–1 share as a whole-number percent. A positive share below 1%
+ * floors to "<1%" (so a tiny-but-nonzero slice never reads as "0%"), and a
+ * zero/negative/non-finite share renders "0%". Shared by the charts so every
+ * "share of total" reads identically (M15.8 data-viz consistency pass).
+ */
+export function formatPct(fraction: number): string {
+  if (!Number.isFinite(fraction) || fraction <= 0) return "0%";
+  const pct = fraction * 100;
+  return pct < 1 ? "<1%" : `${Math.round(pct)}%`;
+}
 
 export const TYPE_LABELS: Record<string, string> = {
   "microsoft.compute/virtualmachines": "Virtual machines",
