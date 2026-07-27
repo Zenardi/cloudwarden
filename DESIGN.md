@@ -99,3 +99,16 @@ cost on large inventories (rollups + cap + map-reduce + cache); savings accuracy
 (disks keep billing on shutdown; idle Standard IPs bill unattached — all
 estimates); secrets via `.env`/`env_file`, Grafana Azure Monitor SP via
 `secureJsonData`, never logged.
+
+## Frontend design system (M15.1)
+
+The Next.js UI's visual language is tokenized as a single source of truth:
+`frontend/app/styles/tokens.css` (runtime CSS custom properties, imported first by
+`globals.css`) mirrored by `frontend/app/lib/tokens.ts` (typed constants for
+components/tests), with `tokens.test.ts` locking the two together and asserting
+`globals.css` consumes tokens rather than raw hex/radii/shadows/durations. Tokens
+cover colour (raw + semantic), a 10→28px type scale, the 4pt spacing scale,
+radius, elevation/shadow, motion (duration + easing) and semantic z-index. M15.1
+was a **1:1 lift** of pre-existing hard-coded values — zero visual change — laying
+the foundation for brand, component primitives, and light/dark theming (M15.6).
+Full reference: [docs/frontend-design-system.md](docs/frontend-design-system.md).

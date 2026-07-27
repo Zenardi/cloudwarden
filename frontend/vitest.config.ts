@@ -14,6 +14,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "text-summary"],
       include: [
+        "app/lib/tokens.ts",
         "app/lib/trend.ts",
         "app/lib/savings.ts",
         "app/lib/scope.ts",
