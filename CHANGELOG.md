@@ -5,6 +5,13 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+### Security
+- **Bump `postcss` override 8.5.12 → 8.5.18 (frontend).** Clears HIGH advisory
+  **GHSA-r28c-9q8g-f849** (PostCSS path traversal in previous-source-map
+  auto-loading), which a newly-disclosed advisory had started failing the CI
+  Trivy filesystem scan on `main`. Frontend-only, patch-level; `next build`
+  verified green.
+
 ### Added
 - **Frontend design-system foundation — tokens (#168, M15.1).** The Next.js UI's
   visual language is now a formal token layer and single source of truth:
