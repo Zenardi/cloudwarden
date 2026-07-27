@@ -85,7 +85,7 @@ is configured. See [09 · Remediation](09-remediation.md).
 
 ```bash
 docker compose down -v       # removes pgdata, appdata, grafana-data
-make up && make initdb       # fresh, then re-seed
+make up MOCK=1               # fresh stack + re-seed mock data (omit MOCK=1 to start empty)
 ```
 
 ## Useful one-liners

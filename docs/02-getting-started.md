@@ -100,7 +100,8 @@ make down                 # stop the stack (keeps data volumes)
 docker compose down -v    # stop AND wipe all data (pgdata/appdata/grafana-data)
 ```
 
-After a `-v` reset, repeat from step 2 (`make up` → `make initdb` → seed).
+After a `-v` reset, repeat from step 2 — `make up` starts empty; use `make up MOCK=1`
+to come back up with demo data (or `make seed` on the running stack).
 
 ## Live mode (real clouds)
 

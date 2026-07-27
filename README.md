@@ -914,21 +914,26 @@ Prerequisites: Docker with Compose v2 (`docker compose`).
 
 ```bash
 cp .env.example .env            # defaults to FINOPS_MOCK=1
-make up                         # starts the full stack AND seeds mock data in one step
+make up                         # starts the full stack with an EMPTY database
+make up MOCK=1                  # …or start AND seed fake demo data in one step
 ```
 
 `make up` starts the **full stack** (db (TimescaleDB) + backend (API) + grafana +
-web UI) and then **populates it with mock/fake data automatically** — no separate
-`make seed` needed. Pass `make up LIVE=1` to skip the mock seed and collect **real
-data from the credentials in `.env`** instead (see *Live mode* below). `make seed`
-still exists to re-run the mock pipeline on demand. Use `make up-core` for db +
-backend + grafana only.
+web UI) with an **empty database** — the schema is created on boot, but **no data is
+seeded**, so nothing is fabricated. Add data explicitly:
+
+- **`make up MOCK=1`** (or `make seed` on a running stack) — populate **mock/fake**
+  demo data.
+- **`make up LIVE=1`** — skip the mock seed and collect **real data from the
+  credentials in `.env`** instead (see *Live mode* below).
+
+Use `make up-core` for db + backend + grafana only.
 
 > **Schema changed since your DB volume was created?** `Base.metadata.create_all()`
 > adds new tables but never alters existing ones, so a long-lived `pgdata` volume can
 > miss newly-added columns (symptom: pages show `TypeError: Failed to fetch`, backed by
 > a hidden HTTP 500 `column ... does not exist`). Reset with `docker compose down -v &&
-> make up` — mock data regenerates.
+> make up MOCK=1` — a fresh schema plus mock data.
 
 Then open:
 
